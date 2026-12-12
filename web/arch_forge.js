@@ -60,7 +60,7 @@ const GROUPS = [
     "Persp Straighen",
     ["enable_perspective_correction", "perspective_strength", "perspective_auto_crop"]
   ],
-  ["Upscale", ["upscale_model"]]
+  ["Upscale", ["npu upscaler", "upscale_model"]]
 ];
 
 // Widgets that only apply to one of the two workflows.

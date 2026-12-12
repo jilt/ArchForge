@@ -5,6 +5,7 @@ import importlib
 import numpy as np
 import torch
 import folder_paths
+import comfy.model_management
 import comfy.samplers
 import comfy.utils
 import nodes
@@ -19,6 +20,7 @@ OPTIONAL_DEFAULTS = {
     'keep_artifacts': False,
     'moss_canny_low': 120, 'moss_canny_high': 220, 'moss_canny_resolution': 1024,
     'moss_leftover_noise_handoff': False,
+    'npu upscaler': False,
 }
 WORKFLOWS = ['SDXL', 'MOSS']
 MOSS_EDIT_FORMAT = 'ai-toolkit'
@@ -147,6 +149,7 @@ class ArchForgeNode:
                 'moss_canny_high': ('INT', {'default': 220, 'min': 0, 'max': 255}),
                 'moss_canny_resolution': ('INT', {'default': 1024, 'min': 256, 'max': 2048, 'step': 64}),
                 'moss_leftover_noise_handoff': ('BOOLEAN', {'default': False, 'tooltip': 'MOSS: pass 1 returns leftover noise and pass 2 adds no noise.'}),
+                'npu upscaler': ('BOOLEAN', {'default': False, 'tooltip': 'Load a PULSE / LocalSR .safetensors upscaler natively in PyTorch instead of stock ComfyUI UpscaleModelLoader (Spandrel).'}),
             },
         }
 
@@ -287,8 +290,14 @@ class ArchForgeNode:
                 enable_specular_masking='True' if p['ssao_enable_specular'] else 'False', tile_size=p['ssao_tile_size'])[0]
             processed = call_node('ImageBlend', image1=decoded, image2=composite,
                 blend_factor=p['ssao_blend_factor'], blend_mode=p['ssao_blend_mode'])[0]
-        upscale = call_node('UpscaleModelLoader', model_name=p['upscale_model'])[0]
-        final = call_node('ImageUpscaleWithModel', upscale_model=upscale, image=processed)[0]
+        if p['npu upscaler']:
+            pulse_mod = importlib.import_module('.pulse_arch', package=__package__)
+            model_path = folder_paths.get_full_path_or_raise('upscale_models', p['upscale_model'])
+            device = comfy.model_management.get_torch_device()
+            final = pulse_mod.upscale_pulse(model_path, processed, device=device)
+        else:
+            upscale = call_node('UpscaleModelLoader', model_name=p['upscale_model'])[0]
+            final = call_node('ImageUpscaleWithModel', upscale_model=upscale, image=processed)[0]
         if p['enable_lucy']:
             final = call_node('Image Lucy Sharpen', images=final, iterations=p['lucy_iterations'], kernel_size=p['lucy_kernel_size'])[0]
         if p['enable_final_sharpen'] and p['sharpen_radius'] > 0:
