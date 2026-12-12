@@ -6,6 +6,7 @@ Feed it a drawing, clay render, viewport capture or concept image, depth map bas
 ![Perspective](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/9d0c08a1-b22c-49e1-8e3d-6aafee4f549b.jpeg) ![scifi](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/bb895aa8-f579-4e1f-9810-a018cc76c278.jpeg)
 
 ---
+** LAST commit it for NPU upscaling, not yet tested**
 
 | Input | SDXL output |
 |---|---|
