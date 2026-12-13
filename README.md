@@ -284,3 +284,135 @@ SSAO is optional. It is usually more useful as restrained depth shading than as 
 
 ### Upscale and sharpen
 | Parameter | Description |
+|---|---|
+| `upscale_model` | Model selected from ComfyUI's `upscale_models` directory |
+| `npu upscaler` | Enables built-in PULSE `.safetensors` loading (`pulse_arch.py`) for LocalSR PULSE models |
+| `enable_lucy` | Enables WAS Suite Lucy-Richardson sharpening after upscale |
+| `lucy_iterations` | Lucy sharpening iterations |
+| `lucy_kernel_size` | Lucy deconvolution kernel size; use an odd number |
+| `enable_final_sharpen` | Enables final ImageSharpen pass |
+| `sharpen_radius` | Final sharpen radius |
+| `sharpen_sigma` | Final sharpen sigma |
+| `sharpen_alpha` | Final sharpen intensity |
+
+Recommended first test after upscaling:
+```text
+Lucy: enabled, 3 iterations, kernel 5
+Final sharpen: enabled, radius 1, sigma 1.0, alpha 0.5
+```
+If the image becomes grainy, reduce Lucy iterations or disable the final sharpen before increasing sharpening values.
+
+### Perspective straighten
+| Parameter | Default | Description |
+|---|---:|---|
+| `enable_perspective_correction` | `false` | Enables native roll/vertical-keystone correction after post-processing |
+| `perspective_strength` | `1.0` | Scales the detected roll and pitch correction from 0 to 1 |
+| `perspective_auto_crop` | `true` | Keeps a valid same-aspect output crop after correction |
+
+The straightener runs after upscale, Lucy sharpening and optional final sharpening.
+
+## Perspective straighten notes
+The native straightener is deliberately conservative. It uses LSD line detection, a robust vertical-vanishing-point search, a confidence gate and a camera-rotation homography `H = K R K^-1`, where `K` is estimated camera intrinsics and `R` removes roll and pitch. It does **not** automatically apply yaw/fronto-parallel facade correction, because that can distort multi-plane scenes such as tunnels, streets and corner views.
+
+Expected results:
+- For facades and clear buildings: reduced vertical keystone and more upright lines.
+- For corridors, tunnels, or scenes with multiple depth planes: subtle improvement or no change if the evidence is uncertain.
+- For unreliable geometry: the original image is returned unchanged rather than forcing a warp.
+
+For best results:
+- Start at strength `0.70–0.85`; use `1.00` to inspect the full proposed correction.
+- Keep Auto-crop enabled.
+- Test with a fixed seed and compare correction off versus on.
+- Do not expect all 3D lines in a deep tunnel to become parallel; genuine one-point perspective should remain.
+- Disable it for intentionally tilted, heavily organic, fisheye, or non-architectural images.
+
+## Examples
+
+Sample workflows in `examples/`:
+- `scifi-tunnel-archforge.json` — enclosed neon-lit sci-fi/cyberpunk tunnel (SDXL). Suggested starting values: Canny strength `0.80`, timing `0.00–0.90`; Depth strength `0.50`, timing `0.20–0.70`; SSAO strength `0.30`, blend `0.20` multiply; Lucy `3` / `5`; final sharpen radius `1`, sigma `1.0`, alpha `0.5`.
+- `brutalist-megastructure.json` — brutalist megastructure (SDXL).
+- The MOSS reference images are `urban-purple-jungle_00009_.png` (input) and `stray-moss_00048.png` (output); MOSS example workflows will follow, together with an outdoor-building workflow.
+
+## Troubleshooting
+### Node does not appear
+- Confirm the repository is under `ComfyUI/custom_nodes/arch_forge`.
+- Confirm `__init__.py` exports `NODE_CLASS_MAPPINGS`, `NODE_DISPLAY_NAME_MAPPINGS`, and `WEB_DIRECTORY = "./web"`.
+- Restart ComfyUI and inspect the terminal for an Arch Forge import error.
+### Custom UI does not update
+- Confirm the JavaScript file is in the package `web/` directory and is served through `WEB_DIRECTORY`.
+- Restart ComfyUI, then hard-refresh the browser with `Ctrl+Shift+R` or `Ctrl+F5`.
+- Add a new Arch Forge node after updating; older saved nodes keep their old widget list and will not show new fields. Press `R` in the browser after adding model files.
+### MOSS workflow errors
+- Select the MOSS model, text encoder, VAE and depth LoRA in **Models** and **Depth**; with `keep_artifacts` on, also select the canny LoRA in **Canny**.
+- If `TextEncodeMOSSImageEdit` is reported as missing, update ComfyUI to a build that includes it.
+### Required node pack is missing
+The backend reports the exact registered node name it cannot find. Install or enable the relevant pack, then restart ComfyUI.
+- MiDaS depth preprocessing and MOSS canny: install ComfyUI ControlNet Auxiliary Preprocessors.
+- SSAO, Lucy Sharpen and the SDXL Canny filter: install WAS Node Suite.
+### Perspective straighten changes little or nothing
+- Confirm **Persp Straighen** is enabled.
+- Use clear architectural images with visible, reliable vertical structure.
+- Test strength `1.00` against the same fixed-seed result.
+- A no-change result can be intentional: the safety gate refuses uncertain or overly destructive corrections.
+### OpenCV verification
+Run this with ComfyUI's embedded Python if the straightener cannot import:
+```bat
+.\python_embeded\python.exe -c "import cv2, numpy; print('OpenCV:', cv2.__version__); print('NumPy:', numpy.__version__)"
+```
+
+## Project structure
+```text
+arch_forge/
+├── __init__.py
+├── arch_forge_node.py
+├── pulse_arch.py       # MIT PULSE / LocalSR x4 upscaler architecture
+├── perspective/        # LSD lines, vanishing point, homography, crop
+├── web/
+│   └── arch_forge.js   # grouped panel and workflow switch
+├── examples/           # sample workflows and example pictures
+├── requirements.txt
+├── pyproject.toml
+├── LICENSE
+└── README.md
+```
+
+## Roadmap
+- Outdoor-building example workflow.
+- Repeated-run benchmark medians across additional GPU tiers.
+
+Registry releases come from `pyproject.toml`; increment the semantic version for every release.
+
+## Changelog
+### v1.1.1
+- Added built-in **PULSE / LocalSR** upscaler support (`pulse_arch.py`) via the `npu upscaler` toggle in **Upscale**.
+- Added MOSS 2× benchmark comparisons against Impact Pack (RealESRGAN and PULSE) on RTX 3060 12 GB (`LOW_VRAM`).
+- Added Mermaid architecture flow diagram and collapsible flow breakdown in the README.
+### v1.1.0
+- Added the **workflow** switch (SDXL / MOSS) at the top of the node panel; the panel shows only the fields of the selected workflow.
+- Added the two-pass MOSS flow with depth and canny control LoRAs, the `keep_artifacts` option, and the optional leftover-noise handoff.
+- Added a fourth LoRA slot (pass 2 only in MOSS).
+- Removed the **Persp wrap** button from the UI.
+- Validation now checks only the selected workflow's models.
+- Added MOSS reference images under `examples/`.
+### v1.0.2
+- Reworked the compact UI into Models, Prompts, Canny, Depth, Sampling, Ambient Occlusion, Sharpen, Persp Straighen, and Upscale groups.
+- Added MiDaS-driven optional SSAO with compositing controls.
+- Added optional WAS Suite Lucy-Richardson sharpening before final sharpen.
+- Replaced the earlier native perspective heuristic with conservative camera-rotation vertical correction.
+- Perspective correction now uses robust line evidence, a confidence gate, valid crop planning, and does not apply automatic yaw correction.
+- Added `scifi-tunnel-archforge.json` as the current sample workflow.
+### v1.0.1
+- Added integrated auto-straighten perspective controls.
+### v1.0.0
+- Initial Arch Forge release.
+- SDXL architecture/environment enhancement workflow.
+- Three LoRA slots, Canny and Depth ControlNet, img2img sampling, upscale, and sharpen controls.
+
+## Credits
+- Built by [jeeltcraft](https://www.jeeltcraft.com/)
+- Built on ComfyUI, SDXL, MOSS-Image, ControlNet, OpenCV, and the ComfyUI custom-node ecosystem
+- PULSE architecture based on Philip Hofmann's [PULSE](https://huggingface.co/Phips/PULSE) specification and [HerRei/localsr-models](https://huggingface.co/HerRei/localsr-models) (MIT)
+- Native perspective-straightening design informed by the camera-rotation, line-detection, vanishing-point, and crop-planning approach in [metamountain/Perspective-Correction](https://github.com/metamountain/Perspective-Correction)
+
+## License
+MIT — see [LICENSE](LICENSE).
