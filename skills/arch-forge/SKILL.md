@@ -1,0 +1,130 @@
+---
+name: arch-forge
+description: Build, configure, and troubleshoot ComfyUI workflows using jilt/ArchForge (SDXL and MOSS-Image architectural/sci-fi creative upscaling, PULSE NPU upscaling, native perspective straightening, and 360° equirectangular seam-fix/slicing).
+---
+
+# Arch Forge — Agent Skill Reference
+
+Use this skill when creating, editing, or debugging ComfyUI workflows that use **Arch Forge** (`jilt/ArchForge`).
+
+## Node Inventory
+
+| Node Class | Display Name | Category | Purpose |
+|---|---|---|---|
+| `ArchForgeNode` | Arch Forge | `ArchForge` | Single-node SDXL or MOSS-Image creative upscaler with depth/canny guidance, SSAO, SR upscale (Spandrel or PULSE), sharpening, and perspective straighten. |
+| `ArchForgeCircularVAEDecode` | Arch Forge Circular VAE Decode (360°) | `ArchForge/360` | Decodes 2:1 equirectangular latents with horizontal circular wrap padding to eliminate VAE border seams. |
+| `ArchForgeEquirectSeamFix` | Arch Forge Equirectangular Seam Fix (360°) | `ArchForge/360` | Fixes or prepares the horizontal wrap seam (`feather_blend`, `roll_50_for_inpaint` + `seam_mask`, `unroll_50`). |
+| `ArchForgeEquirectSlicer` | Arch Forge Equirectangular Slicer (360°) | `ArchForge/360` | Slices a 2:1 equirectangular panorama into distortion-free perspective views (`cubemap_6`, `ring_4`, `ring_6`, `ring_8`) + `camera_json`. |
+
+## Required Dependencies
+
+- **Core ComfyUI** (current build including `TextEncodeMOSSImageEdit` for MOSS).
+- **[ComfyUI ControlNet Auxiliary Preprocessors](https://github.com/comfyorg/comfyui-controlnet-aux):** `MiDaS-DepthMapPreprocessor` (depth + SSAO) and `CannyEdgePreprocessor` (MOSS).
+- **[WAS Node Suite](https://github.com/WASasquatch/was-node-suite-comfyui):** `Image SSAO (Ambient Occlusion)`, `Image Lucy Sharpen`, and SDXL `Image Canny Filter`.
+- **Python packages:** `opencv-python` and `numpy` for native perspective straightening. PULSE (`npu upscaler`) requires no extra Python packages.
+
+---
+
+## Engine Rules (`workflow` switch)
+
+### SDXL (`workflow = "SDXL"`)
+- Uses `checkpoint_name`, `canny_controlnet`, `depth_controlnet`, and up to 4 LoRAs (`lora_name_1..4`).
+- Runs one img2img pass from `start_at_step` to `end_at_step`, then shared post-production (SSAO → SR upscale → Lucy/final sharpen → perspective straighten).
+
+### MOSS (`workflow = "MOSS"`)
+- Uses `moss_unet_name`, `moss_clip_name` (flux2/Qwen3.5 text encoder), `moss_vae_name` (`flux2-vae_small`), `moss_depth_lora`, and optional `moss_canny_lora`.
+- Splits one schedule of `steps` into **two sampler calls** at `end_at_step` (same seed, sampler, scheduler, CFG, prompts):
+  1. **Pass 1 (`start_at_step` → `end_at_step`, layout):** Applies `moss_depth_lora` (`depth_strength`) + MiDaS depth map + LoRAs 1–3.
+  2. **Pass 2 (`end_at_step` → `steps`, detail):** Applies LoRAs 1–4 (LoRA 4 is **pass 2 only**; its CLIP is used by every text encode).
+     - `keep_artifacts = true`: adds `moss_canny_lora` (`canny_strength`) + Canny edge map + VAE in text encoders (tightly holds input edges).
+     - `keep_artifacts = false`: uses original image as reference, no canny LoRA, no VAE in encoders (more creative freedom).
+- **Noise handoff (`moss_leftover_noise_handoff`):**
+  - `false` (default): pass 1 returns a clean latent; pass 2 adds fresh noise (second img2img pass).
+  - `true`: pass 1 returns leftover noise; pass 2 adds none (continuous run switching conditioning at `end_at_step`).
+- **Hard constraint:** `0 <= start_at_step < end_at_step <= steps`. If `end_at_step == steps`, pass 2 does not run (`keep_artifacts` and LoRA 4 have no effect).
+- **Ignored in MOSS:** `canny_start`, `canny_end`, `depth_start`, `depth_end`, `canny_threshold_*`, `checkpoint_name`, `canny_controlnet`, `depth_controlnet`.
+
+---
+
+## Complete Parameter Reference (`ArchForgeNode`)
+
+### Models
+| Parameter | Description |
+|---|---|
+| `workflow` | `"SDXL"` (default) or `"MOSS"` |
+| `checkpoint_name` | SDXL checkpoint |
+| `moss_unet_name`, `moss_clip_name`, `moss_vae_name` | MOSS diffusion model, text encoder, and VAE |
+| `lora_name_1` .. `lora_name_4` | Up to 4 optional LoRAs (slot 4 = pass 2 only in MOSS) |
+| `lora_strength_*_model`, `lora_strength_*_clip` | Per-LoRA model and CLIP strengths |
+
+### Prompts
+| Parameter | Description |
+|---|---|
+| `positive_prompt` | Scene, lighting, materials, camera treatment (put lighting and camera/focus cues early for MOSS) |
+| `negative_prompt` | Artifacts and unwanted styles (skipped when `cfg == 1.0`) |
+
+### Canny
+| Parameter | Description |
+|---|---|
+| `canny_controlnet` | SDXL Canny ControlNet |
+| `canny_strength` | Canny ControlNet strength (SDXL) or `moss_canny_lora` strength (MOSS) |
+| `canny_start` / `canny_end` | SDXL denoising range `[0.0, 1.0]` |
+| `canny_enable_threshold`, `canny_threshold_low`, `canny_threshold_high` | SDXL Canny filter thresholds |
+| `moss_canny_lora` | MOSS pass-2 canny control LoRA |
+| `moss_canny_low`, `moss_canny_high`, `moss_canny_resolution` | MOSS `CannyEdgePreprocessor` settings |
+| `keep_artifacts` | MOSS pass-2 mode (`true` = Canny LoRA + Canny map + VAE; `false` = original image) |
+
+### Depth
+| Parameter | Description |
+|---|---|
+| `depth_controlnet` | SDXL Depth ControlNet |
+| `moss_depth_lora` | MOSS pass-1 depth control LoRA |
+| `depth_strength` | Depth ControlNet strength (SDXL) or `moss_depth_lora` strength (MOSS) |
+| `depth_start` / `depth_end` | SDXL denoising range `[0.0, 1.0]` |
+| `depth_resolution`, `depth_midas_a`, `depth_midas_bg_threshold` | MiDaS depth preprocessor settings |
+
+### Sampling
+| Parameter | Description |
+|---|---|
+| `seed`, `steps`, `cfg`, `sampler_name`, `scheduler` | Core sampler settings |
+| `start_at_step`, `end_at_step` | Denoising step range (`end_at_step` = pass 1 → pass 2 handoff in MOSS) |
+| `moss_leftover_noise_handoff` | MOSS continuous-noise handoff toggle |
+
+### Ambient Occlusion (SSAO)
+| Parameter | Description |
+|---|---|
+| `enable_ssao` | Enables post-decode MiDaS SSAO |
+| `ssao_resolution`, `ssao_strength`, `ssao_radius`, `ssao_blur` | SSAO geometry/shading parameters |
+| `ssao_specular_threshold`, `ssao_enable_specular`, `ssao_tile_size` | Specular mask and tiling |
+| `ssao_blend_factor`, `ssao_blend_mode` | Composite blend (prefer `multiply` over `normal` to avoid flattening contrast) |
+
+### Upscale & Sharpen
+| Parameter | Description |
+|---|---|
+| `upscale_model` | File in `ComfyUI/models/upscale_models/` |
+| `npu upscaler` | `true` loads LocalSR PULSE `.safetensors` models (e.g. `4xLocalSRPhoto_PULSE-96x12.safetensors`) via built-in `pulse_arch.py` instead of `spandrel` |
+| `enable_lucy`, `lucy_iterations`, `lucy_kernel_size` | WAS Suite Lucy-Richardson sharpening (`lucy_kernel_size` must be odd) |
+| `enable_final_sharpen`, `sharpen_radius`, `sharpen_sigma`, `sharpen_alpha` | Final `ImageSharpen` pass |
+
+### Perspective Straighten (`Persp Straighen`)
+| Parameter | Default | Description |
+|---|---:|---|
+| `enable_perspective_correction` | `false` | Conservative LSD + vertical vanishing-point roll/pitch homography (`H = K R K^-1`), no auto-yaw |
+| `perspective_strength` | `1.0` | Scales detected correction `[0.0, 1.0]` (start at `0.70–0.85`) |
+| `perspective_auto_crop` | `true` | Valid same-aspect crop after correction |
+
+---
+
+## Recommended Presets (RTX 3060 12 GB, `LOW_VRAM`)
+
+- **MOSS 2-pass reference:** `steps=25`, `cfg=2.5`, `sampler_name="er_sde"`, `scheduler="simple"`, `start_at_step=6`, `end_at_step=14`, `depth_strength=1.0`, `canny_strength=0.6`, `moss_canny_low=120`, `moss_canny_high=220`, `moss_canny_resolution=1024`, `depth_midas_bg_threshold=0.5`.
+- **SDXL architectural tunnel:** `canny_strength=0.80` (`0.00–0.90`), `depth_strength=0.50` (`0.20–0.70`), `ssao_strength=0.30`, `ssao_blend_factor=0.20`, `ssao_blend_mode="multiply"`, Lucy `3` / kernel `5`, final sharpen `radius=1, sigma=1.0, alpha=0.5`.
+- **PULSE fast 4× upscale:** `upscale_model="4xLocalSRPhoto_PULSE-96x12.safetensors"`, `npu upscaler=true`.
+- **360° equirectangular → Pixal3D views:** `moss-image-360` latent → `ArchForgeCircularVAEDecode` (`pad_latent_cols=16`) → `ArchForgeEquirectSeamFix` (`feather_blend`, `seam_width_px=32`) → `ArchForgeEquirectSlicer` (`cubemap_6` or `ring_6`, `face_size=1024`).
+
+## Troubleshooting Checklist
+
+- **UI widgets missing after update:** Restart ComfyUI, hard-refresh (`Ctrl+Shift+R`), and place a **new** `ArchForgeNode` (old saved nodes retain stale widget lists).
+- **PULSE model fails to load:** Confirm `npu upscaler` is enabled and the file is a `.safetensors` PULSE model in `ComfyUI/models/upscale_models/`.
+- **`TextEncodeMOSSImageEdit` missing:** Update ComfyUI to a build with MOSS-Image support.
+- **OpenCV import error in perspective straighten:** Verify with `.\python_embeded\python.exe -c "import cv2, numpy; print(cv2.__version__, numpy.__version__)"`.
