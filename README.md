@@ -27,7 +27,7 @@ Developer-run measurements collected on December 13, 2026, on an NVIDIA GeForce 
 | **Arch Forge 1.1.1 (MOSS)** | `RealESRGAN_x2plus.pth` | 32 steps (43.86 s) | **201.32 s** (3m 21s) | 1.02× |
 | Impact Pack (Tiled) | `RealESRGAN_x2plus.pth` | 25 steps (608.98 s) | 735.97 s (12m 16s) | 3.66× slower (vs. AF RealESRGAN) |
 | Impact Pack | `RealESRGAN_x2plus.pth` | 32 steps (768.92 s) | 890.11 s (14m 50s) | 4.42× slower (vs. AF RealESRGAN) |
-| Impact Pack | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (782.00 s) | 909.47 s (15m 09s) | 4.61× slower (vs. AF PULSE) |
+| Impact Pack [*](https://github.com/chaiNNer-org/spandrel/issues/336#issuecomment-7675422962) | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (782.00 s) | 909.47 s (15m 09s) | 4.61× slower (vs. AF PULSE) |
 
 On an RTX 3060 12 GB in `LOW_VRAM` mode, **Arch Forge completes the full MOSS generation + 2× upscale in ~3.3 minutes**, compared to **12.3–15.2 minutes** with Impact Pack—**3.66× to 4.61× faster end-to-end**, and **~9× faster** on the upscale/refinement stage alone. Impact Pack decodes, enlarges to target resolution, and then runs 25–32 diffusion steps at ~14.3–14.9 s/it; Arch Forge runs its two MOSS refinement passes at native resolution (~1.7–2.0 s/it), then applies optional SSAO and the final neural enlargement (`PULSE` or `RealESRGAN`) in pixel space.
 
