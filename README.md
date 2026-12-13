@@ -326,13 +326,6 @@ For best results:
 - Do not expect all 3D lines in a deep tunnel to become parallel; genuine one-point perspective should remain.
 - Disable it for intentionally tilted, heavily organic, fisheye, or non-architectural images.
 
-## Examples
-
-Sample workflows in `examples/`:
-- `scifi-tunnel-archforge.json` — enclosed neon-lit sci-fi/cyberpunk tunnel (SDXL). Suggested starting values: Canny strength `0.80`, timing `0.00–0.90`; Depth strength `0.50`, timing `0.20–0.70`; SSAO strength `0.30`, blend `0.20` multiply; Lucy `3` / `5`; final sharpen radius `1`, sigma `1.0`, alpha `0.5`.
-- `brutalist-megastructure.json` — brutalist megastructure (SDXL).
-- The MOSS reference images are `urban-purple-jungle_00009_.png` (input) and `stray-moss_00048.png` (output); MOSS example workflows will follow, together with an outdoor-building workflow.
-
 ## Troubleshooting
 ### Node does not appear
 - Confirm the repository is under `ComfyUI/custom_nodes/arch_forge`.
