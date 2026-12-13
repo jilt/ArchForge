@@ -384,9 +384,9 @@ Registry releases come from `pyproject.toml`; increment the semantic version for
 
 ## Changelog
 ### v1.1.1
-- Added built-in **PULSE / LocalSR** upscaler support (`pulse_arch.py`) via the `npu upscaler` toggle in **Upscale**.
+- Added built-in **PULSE / LocalSR** upscaler support for NPU upscaling on low cost laptops.
 - Added MOSS 2× benchmark comparisons against Impact Pack (RealESRGAN and PULSE) on RTX 3060 12 GB (`LOW_VRAM`).
-- Added Mermaid architecture flow diagram and collapsible flow breakdown in the README.
+- Updated example workflows for more realistic results and LoRa tuning, added turbo and brutalist MOSS workflows.
 ### v1.1.0
 - Added the **workflow** switch (SDXL / MOSS) at the top of the node panel; the panel shows only the fields of the selected workflow.
 - Added the two-pass MOSS flow with depth and canny control LoRAs, the `keep_artifacts` option, and the optional leftover-noise handoff.
