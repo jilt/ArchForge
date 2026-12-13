@@ -23,8 +23,8 @@ Developer-run measurements collected on December 13, 2026, on an NVIDIA GeForce 
 
 | Configuration | SR Upscaler | Refinement Sampling | Total Elapsed Time | Ratio vs. Arch Forge |
 |---|---|---|---:|---:|
-| **Arch Forge 1.1.1 (MOSS)** | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 17 + 5 steps (43.38 s) | **197.14 s** (3m 17s) | 1.00× |
-| **Arch Forge 1.1.1 (MOSS)** | `RealESRGAN_x2plus.pth` | 17 + 5 steps (43.86 s) | **201.32 s** (3m 21s) | 1.02× |
+| **Arch Forge 1.1.1 (MOSS)** | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (43.38 s) | **197.14 s** (3m 17s) | 1.00× |
+| **Arch Forge 1.1.1 (MOSS)** | `RealESRGAN_x2plus.pth` | 32 steps (43.86 s) | **201.32 s** (3m 21s) | 1.02× |
 | Impact Pack (Tiled) | `RealESRGAN_x2plus.pth` | 25 steps (608.98 s) | 735.97 s (12m 16s) | 3.66× slower (vs. AF RealESRGAN) |
 | Impact Pack | `RealESRGAN_x2plus.pth` | 32 steps (768.92 s) | 890.11 s (14m 50s) | 4.42× slower (vs. AF RealESRGAN) |
 | Impact Pack | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (782.00 s) | 909.47 s (15m 09s) | 4.61× slower (vs. AF PULSE) |
