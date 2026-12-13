@@ -1,10 +1,9 @@
-"""Equirectangular 360° seam-fix and circular VAE decode nodes for Arch Forge."""
-import math
+"""360° Equirectangular seam-fix and circular VAE decode nodes for Arch Forge."""
 import torch
 
 
 class ArchForgeCircularVAEDecode:
-    """Decode a 2:1 equirectangular latent with horizontal circular wrap padding."""
+    """Decode a 2:1 equirectangular latent with horizontal circular wrap padding to remove VAE border seams."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -21,31 +20,27 @@ class ArchForgeCircularVAEDecode:
     FUNCTION = "decode"
     CATEGORY = "ArchForge/360"
 
-    def decode(self, samples, vae, pad_latent_cols):
-        latent = samples["samples"]
-        w_lat = latent.shape[-1]
+    def decode(self, samples, vae, pad_latent_cols=16):
+        lat = samples["samples"]
+        w_lat = lat.shape[-1]
         pad = min(int(pad_latent_cols), w_lat // 2)
 
         if pad > 0:
-            padded = torch.cat([latent[..., -pad:], latent, latent[..., :pad]], dim=-1)
+            padded = torch.cat([lat[..., -pad:], lat, lat[..., :pad]], dim=-1)
         else:
-            padded = latent
+            padded = lat
 
         decoded = vae.decode(padded)
-        if decoded.ndim == 5:
-            decoded = decoded.reshape(-1, decoded.shape[-3], decoded.shape[-2], decoded.shape[-1])
-
         if pad > 0:
-            scale_x = decoded.shape[2] / padded.shape[-1]
-            crop_px = int(round(pad * scale_x))
-            if crop_px > 0 and decoded.shape[2] > 2 * crop_px:
-                decoded = decoded[:, :, crop_px:-crop_px, :]
+            scale = decoded.shape[2] // padded.shape[-1]
+            crop = pad * scale
+            decoded = decoded[:, :, crop:-crop, :]
 
-        return (decoded.clamp(0.0, 1.0),)
+        return (decoded,)
 
 
 class ArchForgeEquirectSeamFix:
-    """Fix or prepare the horizontal wrap seam on 2:1 equirectangular 360° images."""
+    """Fix or prepare the horizontal wrap seam of a 2:1 equirectangular 360° image."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -53,8 +48,7 @@ class ArchForgeEquirectSeamFix:
             "required": {
                 "image": ("IMAGE",),
                 "mode": (["feather_blend", "roll_50_for_inpaint", "unroll_50"], {"default": "feather_blend"}),
-                "seam_width_px": ("INT", {"default": 32, "min": 4, "max": 256, "step": 2}),
-                "feather_px": ("INT", {"default": 16, "min": 0, "max": 128, "step": 2}),
+                "seam_width_px": ("INT", {"default": 32, "min": 2, "max": 256, "step": 2}),
             }
         }
 
@@ -63,52 +57,34 @@ class ArchForgeEquirectSeamFix:
     FUNCTION = "process"
     CATEGORY = "ArchForge/360"
 
-    def process(self, image, mode, seam_width_px, feather_px):
+    def process(self, image, mode="feather_blend", seam_width_px=32):
         b, h, w, c = image.shape
-        half_w = w // 2
-        empty_mask = torch.zeros((b, h, w), dtype=torch.float32, device=image.device)
-
-        if mode == "unroll_50":
-            return (torch.roll(image, shifts=-half_w, dims=2), empty_mask)
-
-        rolled = torch.roll(image, shifts=half_w, dims=2)
+        half = w // 2
+        sw = max(1, min(int(seam_width_px), w // 4))
 
         if mode == "roll_50_for_inpaint":
-            mask_1d = torch.zeros(w, dtype=torch.float32, device=image.device)
-            half_core = max(1, int(seam_width_px) // 2)
-            feather = max(0, int(feather_px))
-            c0 = max(0, half_w - half_core)
-            c1 = min(w, half_w + half_core)
-            mask_1d[c0:c1] = 1.0
-            if feather > 0:
-                l0 = max(0, c0 - feather)
-                if c0 > l0:
-                    t = torch.linspace(0.0, 1.0, c0 - l0, device=image.device)
-                    mask_1d[l0:c0] = 0.5 - 0.5 * torch.cos(t * math.pi)
-                r1 = min(w, c1 + feather)
-                if r1 > c1:
-                    t = torch.linspace(1.0, 0.0, r1 - c1, device=image.device)
-                    mask_1d[c1:r1] = 0.5 - 0.5 * torch.cos(t * math.pi)
-            mask = mask_1d.view(1, 1, w).expand(b, h, w).contiguous()
+            rolled = torch.roll(image, shifts=half, dims=2)
+            mask = torch.zeros((b, h, w), dtype=image.dtype, device=image.device)
+            mask[:, :, half - sw : half + sw] = 1.0
             return (rolled, mask)
 
-        # mode == "feather_blend": smooth edge-discontinuity removal across the wrap border
-        half_blend = min(max(2, int(seam_width_px) // 2), half_w - 1)
-        left_edge = rolled[:, :, half_w - 1 : half_w, :]
-        right_edge = rolled[:, :, half_w : half_w + 1, :]
-        delta = right_edge - left_edge
+        if mode == "unroll_50":
+            unrolled = torch.roll(image, shifts=-half, dims=2)
+            mask = torch.zeros((b, h, w), dtype=image.dtype, device=image.device)
+            return (unrolled, mask)
 
-        ramp_left = torch.linspace(0.0, 0.5, half_blend, device=image.device, dtype=image.dtype)
-        ramp_left = 0.25 - 0.25 * torch.cos(ramp_left * 2.0 * math.pi)
-        ramp_right = torch.linspace(0.5, 0.0, half_blend, device=image.device, dtype=image.dtype)
-        ramp_right = 0.25 - 0.25 * torch.cos(ramp_right * 2.0 * math.pi)
+        # feather_blend: both edges meet at exact 50/50 midpoint and ramp smoothly to 100% native inward
+        out = image.clone()
+        left_strip = image[:, :, :sw, :]
+        right_strip = image[:, :, -sw:, :]
+        alpha_left = torch.linspace(0.5, 1.0, steps=sw, device=image.device, dtype=image.dtype).view(1, 1, sw, 1)
+        alpha_right = torch.linspace(1.0, 0.5, steps=sw, device=image.device, dtype=image.dtype).view(1, 1, sw, 1)
 
-        out = rolled.clone()
-        out[:, :, half_w - half_blend : half_w, :] += delta * ramp_left.view(1, 1, half_blend, 1)
-        out[:, :, half_w : half_w + half_blend, :] -= delta * ramp_right.view(1, 1, half_blend, 1)
+        out[:, :, :sw, :] = left_strip * alpha_left + torch.flip(right_strip, dims=[2]) * (1.0 - alpha_left)
+        out[:, :, -sw:, :] = right_strip * alpha_right + torch.flip(left_strip, dims=[2]) * (1.0 - alpha_right)
 
-        unrolled = torch.roll(out, shifts=-half_w, dims=2).clamp(0.0, 1.0)
-        return (unrolled, empty_mask)
+        mask = torch.zeros((b, h, w), dtype=image.dtype, device=image.device)
+        return (out, mask)
 
 
 NODE_CLASS_MAPPINGS = {
