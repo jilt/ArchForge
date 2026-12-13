@@ -17,7 +17,7 @@ Feed it a drawing, clay render, viewport capture or concept image, depth map bas
 
 ## Benchmarks
 
-### Version 1.1.1 — MOSS benchmark comparison with Impact Pack and [PULSE upscaler](https://github.com/HerRei/local-upscale)
+### Version 1.1.1 — MOSS benchmark comparison with Impact Pack and [PULSE upscaler](https://github.com/HerRei/local-upscale) by [@HerRei](https://github.com/HerRei)
 
 Developer-run measurements collected on December 13, 2026, on an NVIDIA GeForce RTX 3060 (12 GB VRAM, `LOW_VRAM`), Windows, and PyTorch 2.11.0+cu130. All five runs start from the same 25-step base MOSS generation (`juggernaut_moss_turbo_v1_fp8_scaled.safetensors`, ~110–113 s) and upscale 2× to **1984×1984**.
 
