@@ -3,7 +3,7 @@
 **A local, creative upscaler for architectural and sci-fi imagery in ComfyUI.**
 Feed it a drawing, clay render, viewport capture or concept image, depth map based creative upscaler. Get back a finished, upscaled architectural or 3D conversion ready image, generated on your own low VRAM GPU, in one node.
 
-![Perspective](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/9d0c08a1-b22c-49e1-8e3d-6aafee4f549b.jpeg) ![scifi](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/bb895aa8-f579-4e1f-9810-a018cc76c278.jpeg)
+![Perspective](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/9d0c08a1-b22c-49e1-8e3d-6aafee4f549b.jpeg) ![scifi](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/bb895aa8-f579-4e1f-9810-a018cc76c278.jpeg) ![PULSE](https://raw.githubusercontent.com/jilt/ArchForge/refs/heads/main/examples/archforge1.1.1.png)
 
 ---
 
@@ -27,9 +27,11 @@ Developer-run measurements collected on December 13, 2026, on an NVIDIA GeForce 
 | **Arch Forge 1.1.1 (MOSS)** | `RealESRGAN_x2plus.pth` | 32 steps (43.86 s) | **201.32 s** (3m 21s) | 1.02× |
 | Impact Pack (Tiled) | `RealESRGAN_x2plus.pth` | 25 steps (608.98 s) | 735.97 s (12m 16s) | 3.66× slower (vs. AF RealESRGAN) |
 | Impact Pack | `RealESRGAN_x2plus.pth` | 32 steps (768.92 s) | 890.11 s (14m 50s) | 4.42× slower (vs. AF RealESRGAN) |
-| Impact Pack | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (782.00 s) | 909.47 s (15m 09s) | 4.61× slower (vs. AF PULSE) |
+| Impact Pack [*](https://github.com/chaiNNer-org/spandrel/issues/336#issuecomment-7675422962) | PULSE (`4xLocalSRPhoto_PULSE-96x12`) | 32 steps (782.00 s) | 909.47 s (15m 09s) | 4.61× slower (vs. AF PULSE) |
 
 On an RTX 3060 12 GB in `LOW_VRAM` mode, **Arch Forge completes the full MOSS generation + 2× upscale in ~3.3 minutes**, compared to **12.3–15.2 minutes** with Impact Pack—**3.66× to 4.61× faster end-to-end**, and **~9× faster** on the upscale/refinement stage alone. Impact Pack decodes, enlarges to target resolution, and then runs 25–32 diffusion steps at ~14.3–14.9 s/it; Arch Forge runs its two MOSS refinement passes at native resolution (~1.7–2.0 s/it), then applies optional SSAO and the final neural enlargement (`PULSE` or `RealESRGAN`) in pixel space.
+
+**PULSE is optimized for NPU and these benchmarks are run on a low VRAM GPU, the impact pack workflow was built with a custom loader because comfyUI doesn't support SR models like PULSE [yet](https://github.com/chaiNNer-org/spandrel/issues/336#issuecomment-7675422962).**
 
 #### Measurement limits (v1.1.1)
 
