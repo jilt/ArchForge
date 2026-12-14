@@ -1,7 +1,7 @@
 [project]
 name = "ArchForge"
-version = "1.1.0"
-description = "Architectural visualization creative upscaler with collapsible UI, dual ControlNet, and perspective correction, MOSS and SDXL"
+version = "1.1.2"
+description = "Architectural viz low VRAM creative upscaler with perspective correction, for MOSS and SDXL, NPU optimized"
 license = { file = "LICENSE" }
 dependencies = []
 
@@ -11,7 +11,7 @@ Repository = "https://github.com/jilt/ArchForge"
 [tool.comfy]
 PublisherId = "jilt"
 DisplayName = "Arch Forge"
-Icon = "https://www.jeeltcraft.com/favicon.svg"
+Icon = "https://www.jeeltcraft.com/favicon.png"
 Categories = ["image", "controlnet", "upscale"]
 
 [project.scripts]
