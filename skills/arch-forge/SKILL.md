@@ -1,11 +1,25 @@
 ---
 name: arch-forge
-description: Build, configure, and troubleshoot ComfyUI workflows using jilt/ArchForge (SDXL and MOSS-Image architectural/sci-fi creative upscaling, PULSE NPU upscaling, native perspective straightening, and 360° equirectangular seam-fix/slicing).
+description: Configure and troubleshoot ComfyUI workflows using ArchForge nodes.
+metadata:
+  title: Arch Forge
+  category: dev
+  tags:
+    - dev
+    - comfyui
 ---
 
 # Arch Forge — Agent Skill Reference
 
 Use this skill when creating, editing, or debugging ComfyUI workflows that use **Arch Forge** (`jilt/ArchForge`).
+
+## Steps
+
+1. **Select the engine and pipeline.** Choose `workflow = "SDXL"` (single-pass ControlNet img2img), `workflow = "MOSS"` (two-pass depth → detail/canny), or the `ArchForge/360` chain (`ArchForgeCircularVAEDecode` → `ArchForgeEquirectSeamFix` → `ArchForgeEquirectSlicer` → `ArchForge3DViewer`).
+2. **Validate models and step bounds.** Match model files to the selected engine (SDXL checkpoint vs. MOSS UNet/CLIP/VAE) and enforce `0 <= start_at_step < end_at_step <= steps` (in MOSS, `end_at_step == steps` skips pass 2).
+3. **Configure guidance and post-production.** Set Canny/Depth strengths, `keep_artifacts` and `moss_leftover_noise_handoff` (MOSS), SSAO (`multiply` blend preferred), SR upscale (`npu upscaler = true` for LocalSR PULSE `.safetensors`), Lucy/final sharpen, and optional perspective straighten (`perspective_strength = 0.70–0.85`).
+4. **Verify dependencies.** Confirm ComfyUI has `TextEncodeMOSSImageEdit` (for MOSS), `comfyui-controlnet-aux`, `was-node-suite-comfyui`, and `opencv-python` + `numpy` (for perspective straighten).
+5. **Apply presets or troubleshoot.** Start from the RTX 3060 12 GB presets below; if widgets are missing after an update, instruct the user to restart ComfyUI, hard-refresh (`Ctrl+Shift+R`), and place a new node.
 
 ## Node Inventory
 
@@ -15,6 +29,7 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 | `ArchForgeCircularVAEDecode` | Arch Forge Circular VAE Decode (360°) | `ArchForge/360` | Decodes 2:1 equirectangular latents with horizontal circular wrap padding to eliminate VAE border seams. |
 | `ArchForgeEquirectSeamFix` | Arch Forge Equirectangular Seam Fix (360°) | `ArchForge/360` | Fixes or prepares the horizontal wrap seam (`feather_blend`, `roll_50_for_inpaint` + `seam_mask`, `unroll_50`). |
 | `ArchForgeEquirectSlicer` | Arch Forge Equirectangular Slicer (360°) | `ArchForge/360` | Slices a 2:1 equirectangular panorama into distortion-free perspective views (`cubemap_6`, `ring_4`, `ring_6`, `ring_8`) + `camera_json`. |
+| `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes. |
 
 ## Required Dependencies
 
@@ -120,7 +135,7 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 - **MOSS 2-pass reference:** `steps=25`, `cfg=2.5`, `sampler_name="er_sde"`, `scheduler="simple"`, `start_at_step=6`, `end_at_step=14`, `depth_strength=1.0`, `canny_strength=0.6`, `moss_canny_low=120`, `moss_canny_high=220`, `moss_canny_resolution=1024`, `depth_midas_bg_threshold=0.5`.
 - **SDXL architectural tunnel:** `canny_strength=0.80` (`0.00–0.90`), `depth_strength=0.50` (`0.20–0.70`), `ssao_strength=0.30`, `ssao_blend_factor=0.20`, `ssao_blend_mode="multiply"`, Lucy `3` / kernel `5`, final sharpen `radius=1, sigma=1.0, alpha=0.5`.
 - **PULSE fast 4× upscale:** `upscale_model="4xLocalSRPhoto_PULSE-96x12.safetensors"`, `npu upscaler=true`.
-- **360° equirectangular → Pixal3D views:** `moss-image-360` latent → `ArchForgeCircularVAEDecode` (`pad_latent_cols=16`) → `ArchForgeEquirectSeamFix` (`feather_blend`, `seam_width_px=32`) → `ArchForgeEquirectSlicer` (`cubemap_6` or `ring_6`, `face_size=1024`).
+- **360° equirectangular → 3D Viewer:** `moss-image-360` latent → `ArchForgeCircularVAEDecode` (`pad_latent_cols=16`) → `ArchForgeEquirectSeamFix` (`feather_blend`, `seam_width_px=32`) → `ArchForgeEquirectSlicer` (`cubemap_6` or `ring_6`, `face_size=1024`) → `ArchForge3DViewer` (`views` + `camera_json`, or `glb_path`).
 
 ## Troubleshooting Checklist
 
