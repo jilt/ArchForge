@@ -1,5 +1,7 @@
 # Arch Forge
 
+Arch Forge is free and open-source—if it saves you time, you can support development on [Ko-fi](https://ko-fi.com/jeeltcraft).
+
 **A local, creative upscaler for architectural and sci-fi imagery in ComfyUI.**
 Feed it a drawing, clay render, viewport capture or concept image, depth map based creative upscaler. Get back a finished, upscaled architectural or 3D conversion ready image, generated on your own low VRAM GPU, in one node.
 
