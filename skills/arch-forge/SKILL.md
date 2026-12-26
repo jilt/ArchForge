@@ -18,7 +18,7 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 1. **Select the engine and pipeline.** Choose `workflow = "SDXL"` (single-pass ControlNet img2img), `workflow = "MOSS"` (two-pass depth → detail/canny), or the `ArchForge/360` chain (`ArchForgeCircularVAEDecode` → `ArchForgeEquirectSeamFix` → `ArchForgeEquirectSlicer` → `ArchForge3DViewer`).
 2. **Validate models and step bounds.** Match model files to the selected engine (SDXL checkpoint vs. MOSS UNet/CLIP/VAE) and enforce `0 <= start_at_step < end_at_step <= steps` (in MOSS, `end_at_step == steps` skips pass 2).
 3. **Configure guidance and post-production.** Set Canny/Depth strengths, `keep_artifacts` and `moss_leftover_noise_handoff` (MOSS), SSAO (`multiply` blend preferred), SR upscale (`npu upscaler = true` for LocalSR PULSE `.safetensors`), Lucy/final sharpen, and optional perspective straighten (`perspective_strength = 0.70–0.85`).
-4. **Verify dependencies.** Confirm ComfyUI has `TextEncodeMOSSImageEdit` (for MOSS), `comfyui-controlnet-aux`, `was-node-suite-comfyui`, and `opencv-python` + `numpy` (for perspective straighten).
+4. **Verify dependencies.** Confirm ComfyUI has `TextEncodeMOSSImageEdit` (for MOSS), `comfyui_controlnet_aux`, WAS Node Suite (Revised) (`was-ns`, not v3), and `opencv-python` + `numpy` (for perspective straighten).
 5. **Apply presets or troubleshoot.** Start from the RTX 3060 12 GB presets below; if widgets are missing after an update, instruct the user to restart ComfyUI, hard-refresh (`Ctrl+Shift+R`), and place a new node.
 
 ## Node Inventory
@@ -36,8 +36,8 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 ## Required Dependencies
 
 - **Core ComfyUI** (current build including `TextEncodeMOSSImageEdit` for MOSS).
-- **[ComfyUI ControlNet Auxiliary Preprocessors](https://github.com/comfyorg/comfyui-controlnet-aux):** `MiDaS-DepthMapPreprocessor` (depth + SSAO) and `CannyEdgePreprocessor` (MOSS).
-- **[WAS Node Suite](https://github.com/WASasquatch/was-node-suite-comfyui):** `Image SSAO (Ambient Occlusion)`, `Image Lucy Sharpen`, and SDXL `Image Canny Filter`.
+- **[ComfyUI ControlNet Auxiliary Preprocessors](https://github.com/Fannovel16/comfyui_controlnet_aux):** `MiDaS-DepthMapPreprocessor` (depth + SSAO) and `CannyEdgePreprocessor` (MOSS).
+- **[WAS Node Suite (Revised)](https://github.com/ltdrdata/was-node-suite-comfyui):** not v3, whose SSAO inputs differ. `Image SSAO (Ambient Occlusion)`, `Image Lucy Sharpen`, and SDXL `Image Canny Filter`.
 - **Python packages:** `opencv-python` and `numpy` for native perspective straightening. PULSE (`npu upscaler`) requires no extra Python packages.
 
 ---

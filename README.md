@@ -111,10 +111,15 @@ On Python 3.10, pip skips the video renderer's packages. Every other node still 
 
 ### 2. Install the node packs it uses
 
-| Node pack | Used for | Needed when |
+The upscaler calls nodes from two other ComfyUI node packs. They are not Python packages, so `requirements.txt` does not install them. In **ComfyUI Manager**, search for each name below, choose **Install**, then restart ComfyUI.
+
+| Name in ComfyUI Manager | Used for | Needed when |
 |---|---|---|
-| [ControlNet Auxiliary Preprocessors](https://github.com/comfyorg/comfyui-controlnet-aux) | MiDaS depth, MOSS canny map | Always, for the upscaler |
-| [WAS Node Suite](https://github.com/WASasquatch/was-node-suite-comfyui) | SDXL canny filter, SSAO, Lucy sharpen | You use SDXL, SSAO or Lucy sharpen (SSAO and Lucy are on by default) |
+| [ComfyUI's ControlNet Auxiliary Preprocessors](https://github.com/Fannovel16/comfyui_controlnet_aux) | MiDaS depth, MOSS canny map | Always, for the upscaler |
+| [WAS Node Suite (Revised)](https://github.com/ltdrdata/was-node-suite-comfyui) | SDXL canny filter, SSAO, Lucy sharpen | You use SDXL, SSAO or Lucy sharpen (SSAO and Lucy are on by default) |
+
+> [!IMPORTANT]
+> Choose **WAS Node Suite (Revised)**, not **WAS Node Suite v3**. Version 3 changed the inputs of its SSAO node, so Arch Forge stops with an error when SSAO is on, and the SDXL canny threshold switch no longer turns off.
 
 The 360° and 3D nodes do not need either pack.
 
@@ -479,7 +484,26 @@ Drag a file from [`examples/`](examples) into ComfyUI, then select your own mode
 | `archforge-moss-brutalist.json` | MOSS | Brutalist pavilion with vertical gardens |
 | `archforge-MOSS-turbo.json` | MOSS | Turbo model with PULSE upscaling |
 
-The two SDXL examples also use the Comfyroll node pack (nodes starting with `CR`). There are no saved examples for the 360° and 3D nodes yet.
+The two SDXL examples also use the Comfyroll node pack (nodes starting with `CR`). 
+### Complete style workflows
+
+Each of these uses every Arch Forge node, from a text prompt to a finished video. They create their own concept image, so you do not need an input file.
+
+| File | Style | Video |
+|---|---|---|
+| `style-hillside-megastructure.json` | Monumental terraced city at dusk | 10 s reveal from above, 1920×1080 |
+| `style-cyberpunk-street.json` | Rainy neon street block at night | 8 s arc, vertical 1080×1920 |
+| `style-metaverse-plaza.json` | Bright low-poly landmark, inspired by social worlds such as Decentraland | 8 s looping orbit, 1920×1080 |
+
+```text
+1. Concept image ─► Arch Forge ─► 3. Image to 3D (Pixal3D) ─► 4. 3D Viewer + 3D Video Render
+2. 360° panorama ─► Circular VAE Decode ─► Seam Fix ─► Slicer ─► 3D Viewer
+                                              └─► sky and light for group 4
+```
+
+They need a current ComfyUI with its built-in Pixal3D nodes, both [node packs](#2-install-the-node-packs-it-uses) and extra models. The **Read me first** note inside each workflow lists the models with download links. To start from your own sketch, connect a **Load Image** node to `input_image` in place of the generated concept.
+
+The plaza model is reduced to 40,000 triangles, Decentraland's limit for four parcels. Check scale, materials and file size yourself before publishing a scene. Arch Forge is not affiliated with Decentraland.
 
 ## Benchmarks
 
@@ -535,6 +559,7 @@ Impact Pack took 3.73× as long at 2× and 34.18× as long at 4×. Its final 4×
 | The panel looks old, or fields are missing | Restart ComfyUI, press `Ctrl+Shift+R`, and add a **new** Arch Forge node. Saved nodes keep their old fields |
 | A new model file is not listed | Press `R` in ComfyUI to refresh the lists |
 | "ArchForge requires registered node …" | Install the [node pack](#2-install-the-node-packs-it-uses) that provides the named node, then restart |
+| Error mentions `depth_images` or `tile_size` | WAS Node Suite v3 is installed. Replace it with [WAS Node Suite (Revised)](#2-install-the-node-packs-it-uses), or turn SSAO off |
 
 ### Upscaler
 
@@ -596,6 +621,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/jilt/ArchForge/
 - Added **Arch Forge Camera Path** and **Arch Forge 3D Video Render** for low VRAM GLB → MP4 presentations.
 - The 3D viewer accepts ComfyUI File3D models, plays camera paths and GLB animations, and can show a panorama behind a model.
 - Rewrote the README, including documentation for the 360° nodes.
+- Added three complete style workflows that use every node in the suite.
 
 ### v1.1.1
 - Added built-in **PULSE / LocalSR** upscaler support.
