@@ -1,4 +1,12 @@
+# Everything the Arch Forge nodes need. ComfyUI already provides torch, torchvision, Pillow and safetensors.
 torch
 torchvision
-opencv-python>=4.8.0
+Pillow
+safetensors
 numpy>=1.26.0
+opencv-python>=4.10.0
+# 3D Video Render. pygfx needs Python 3.11+ and numpy 2.1+; on Python 3.10 these are skipped, the other nodes still work.
+pygfx>=0.18.0,<0.19; python_version >= "3.11"
+gltflib>=1.0.13; python_version >= "3.11"
+imageio>=2.34; python_version >= "3.11"
+av>=14.0; python_version >= "3.11"

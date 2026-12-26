@@ -41,7 +41,46 @@ function createViewerWidget(node) {
         "position:absolute;top:6px;right:8px;z-index:2;font:11px sans-serif;color:#eee;background:#2a2a2a;border:1px solid #555;border-radius:4px;padding:2px 8px;cursor:pointer;";
     container.appendChild(resetBtn);
 
+    const playBtn = document.createElement("button");
+    playBtn.style.cssText = resetBtn.style.cssText;
+    playBtn.style.right = "58px";
+    playBtn.style.display = "none";
+    container.appendChild(playBtn);
+
     let state = null;
+    let loadId = 0;
+
+    function setPlaying(s, playing) {
+        s.playing = playing;
+        s.controls.enabled = !playing;
+        playBtn.textContent = playing ? "Free look" : "Play path";
+        if (!playing) {
+            // Hand the current shot over to the orbit controls.
+            s.camera.fov = s.defaultFov;
+            s.camera.updateProjectionMatrix();
+        }
+    }
+
+    // Same per-frame camera data as the MP4 renderer, so the preview shows the final framing.
+    function applyCameraPath(s, seconds) {
+        const path = s.path;
+        const count = path.frames.length;
+        const f = path.frames[Math.floor(seconds * path.fps) % count];
+        s.camera.position.set(f[0], f[1], f[2]);
+        s.controls.target.set(f[3], f[4], f[5]);
+        s.camera.lookAt(s.controls.target);
+        // Widen the vertical fov when the widget is narrower than the video, so nothing in frame is cut off.
+        const half = Math.tan((path.fov_deg * Math.PI) / 360);
+        const fit = Math.max(1, path.width / path.height / s.camera.aspect);
+        s.camera.fov = (Math.atan(half * fit) * 360) / Math.PI;
+        s.camera.updateProjectionMatrix();
+    }
+
+    playBtn.onclick = () => {
+        if (!state?.path) return;
+        state.pathTime = 0;
+        setPlaying(state, !state.playing);
+    };
 
     async function ensureScene() {
         if (state) return state;
@@ -88,14 +127,24 @@ function createViewerWidget(node) {
         ro.observe(container);
 
         let rafId = 0;
+        const clock = new THREE.Clock();
         function animate() {
             rafId = requestAnimationFrame(animate);
-            controls.update();
+            const dt = clock.getDelta();
+            state?.mixer?.update(dt);
+            if (state?.playing && state.path) {
+                state.pathTime += dt;
+                applyCameraPath(state, state.pathTime);
+            } else {
+                controls.update();
+            }
+            if (state?.sky) state.sky.position.copy(camera.position);
             renderer.render(scene, camera);
         }
         animate();
 
         resetBtn.onclick = () => {
+            if (state?.playing) setPlaying(state, false);
             if (state?.mode === "glb") {
                 camera.position.set(0, 1.2, 3.0);
                 controls.target.set(0, 0, 0);
@@ -114,6 +163,12 @@ function createViewerWidget(node) {
             controls,
             contentGroup,
             mode: "empty",
+            defaultFov: camera.fov,
+            path: null,
+            pathTime: 0,
+            playing: false,
+            mixer: null,
+            sky: null,
             dispose: () => {
                 cancelAnimationFrame(rafId);
                 ro.disconnect();
@@ -124,8 +179,15 @@ function createViewerWidget(node) {
     }
 
     function clearContent(s) {
+        s.mixer?.stopAllAction();
+        s.mixer = null;
+        s.sky = null;
+        s.path = null;
+        setPlaying(s, false);
+        playBtn.style.display = "none";
         while (s.contentGroup.children.length > 0) {
-            const obj = s.contentGroup.children.pop();
+            const obj = s.contentGroup.children[s.contentGroup.children.length - 1];
+            s.contentGroup.remove(obj);
             obj.traverse?.((child) => {
                 child.geometry?.dispose?.();
                 if (child.material) {
@@ -140,9 +202,11 @@ function createViewerWidget(node) {
     }
 
     async function loadPayload(payload) {
+        const thisLoad = ++loadId;
         try {
             status.textContent = "Loading Three.js scene...";
             const s = await ensureScene();
+            if (thisLoad !== loadId) return;
             const { THREE, GLTFLoader } = s;
             clearContent(s);
 
@@ -150,10 +214,21 @@ function createViewerWidget(node) {
 
             if (payload.glb) {
                 s.mode = "glb";
+                if (payload.equirect) {
+                    // Panorama centre sits on -Z, behind the model, as in the MP4 renderer.
+                    const tex = texLoader.load(viewUrl(payload.equirect));
+                    tex.colorSpace = THREE.SRGBColorSpace;
+                    const geo = new THREE.SphereGeometry(100, 64, 32);
+                    geo.scale(-1, 1, 1);
+                    s.sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex }));
+                    s.sky.rotation.y = -Math.PI / 2;
+                    s.contentGroup.add(s.sky);
+                }
                 const loader = new GLTFLoader();
                 loader.load(
                     viewUrl(payload.glb),
                     (gltf) => {
+                        if (thisLoad !== loadId) return;
                         const root = gltf.scene;
                         const box = new THREE.Box3().setFromObject(root);
                         const center = box.getCenter(new THREE.Vector3());
@@ -166,7 +241,20 @@ function createViewerWidget(node) {
                         s.camera.position.set(0, 1.0, 2.8);
                         s.controls.target.set(0, 0, 0);
                         s.controls.update();
-                        status.textContent = `GLB loaded (${payload.glb})`;
+                        if (gltf.animations?.length) {
+                            s.mixer = new THREE.AnimationMixer(root);
+                            s.mixer.clipAction(gltf.animations[0]).play();
+                        }
+                        if (payload.camera_path) {
+                            s.path = payload.camera_path;
+                            s.pathTime = 0;
+                            playBtn.style.display = "";
+                            setPlaying(s, true);
+                            const seconds = (s.path.frames.length / s.path.fps).toFixed(1);
+                            status.textContent = `${s.path.move} ${seconds}s, ${s.path.width}x${s.path.height}`;
+                        } else {
+                            status.textContent = `GLB loaded (${payload.glb})`;
+                        }
                     },
                     undefined,
                     (err) => {

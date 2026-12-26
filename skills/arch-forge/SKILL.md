@@ -29,7 +29,9 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 | `ArchForgeCircularVAEDecode` | Arch Forge Circular VAE Decode (360°) | `ArchForge/360` | Decodes 2:1 equirectangular latents with horizontal circular wrap padding to eliminate VAE border seams. |
 | `ArchForgeEquirectSeamFix` | Arch Forge Equirectangular Seam Fix (360°) | `ArchForge/360` | Fixes or prepares the horizontal wrap seam (`feather_blend`, `roll_50_for_inpaint` + `seam_mask`, `unroll_50`). |
 | `ArchForgeEquirectSlicer` | Arch Forge Equirectangular Slicer (360°) | `ArchForge/360` | Slices a 2:1 equirectangular panorama into distortion-free perspective views (`cubemap_6`, `ring_4`, `ring_6`, `ring_8`) + `camera_json`. |
-| `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes. |
+| `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes (`glb_path` or `model_3d`). Plays `camera_path` and GLB animations. |
+| `ArchForgeCameraPath` | Arch Forge Camera Path (3D) | `ArchForge/3D` | Bakes a camera move (`orbit`, `arc`, `dolly_in`, `crane_up`, `hero_reveal`, `flythrough`), resolution and fps into `camera_path` for the viewer and the video renderer. |
+| `ArchForge3DVideoRender` | Arch Forge 3D Video Render (GLB → MP4) | `ArchForge/3D` | Renders a GLB along `camera_path` to H.264 MP4 in a separate low VRAM process. Its packages are in `requirements.txt` (Python 3.11+). |
 
 ## Required Dependencies
 
@@ -136,6 +138,8 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 - **SDXL architectural tunnel:** `canny_strength=0.80` (`0.00–0.90`), `depth_strength=0.50` (`0.20–0.70`), `ssao_strength=0.30`, `ssao_blend_factor=0.20`, `ssao_blend_mode="multiply"`, Lucy `3` / kernel `5`, final sharpen `radius=1, sigma=1.0, alpha=0.5`.
 - **PULSE fast 4× upscale:** `upscale_model="4xLocalSRPhoto_PULSE-96x12.safetensors"`, `npu upscaler=true`.
 - **360° equirectangular → 3D Viewer:** `moss-image-360` latent → `ArchForgeCircularVAEDecode` (`pad_latent_cols=16`) → `ArchForgeEquirectSeamFix` (`feather_blend`, `seam_width_px=32`) → `ArchForgeEquirectSlicer` (`cubemap_6` or `ring_6`, `face_size=1024`) → `ArchForge3DViewer` (`views` + `camera_json`, or `glb_path`).
+
+- **GLB → presentation video:** `MeshToFile3D` → `ArchForge3DVideoRender` (`model_3d`), with `ArchForgeCameraPath` → `camera_path` on both the renderer and `ArchForge3DViewer`. Low VRAM: `free_vram_first=true`, `supersample=1`, `max_texture_size=1024`. Flythrough: `plinth=false`, `fov_deg=60–75`.
 
 ## Troubleshooting Checklist
 

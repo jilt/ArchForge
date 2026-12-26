@@ -8,6 +8,9 @@ import numpy as np
 from PIL import Image
 import folder_paths
 
+from .camera_path import parse_camera_path
+from .model_source import MODEL_3D_TYPES, find_model_path, save_model_3d
+
 
 def _save_temp_png(tensor_hwc, prefix: str) -> str:
     arr = (tensor_hwc.detach().cpu().numpy().clip(0.0, 1.0) * 255.0).astype(np.uint8)
@@ -29,6 +32,8 @@ class ArchForge3DViewer:
                 "camera_json": ("STRING", {"forceInput": True}),
                 "equirect_image": ("IMAGE",),
                 "glb_path": ("STRING", {"default": "", "multiline": False}),
+                "model_3d": (MODEL_3D_TYPES,),
+                "camera_path": ("STRING", {"forceInput": True}),
             },
         }
 
@@ -37,12 +42,14 @@ class ArchForge3DViewer:
     OUTPUT_NODE = True
     CATEGORY = "ArchForge/360"
 
-    def preview(self, views=None, camera_json="", equirect_image=None, glb_path=""):
+    def preview(self, views=None, camera_json="", equirect_image=None, glb_path="", model_3d=None,
+                camera_path=""):
         payload = {
             "views": [],
             "camera_meta": None,
             "equirect": None,
             "glb": None,
+            "camera_path": parse_camera_path(camera_path) if camera_path else None,
         }
 
         if views is not None:
@@ -59,7 +66,11 @@ class ArchForge3DViewer:
         if equirect_image is not None and equirect_image.shape[0] > 0:
             payload["equirect"] = _save_temp_png(equirect_image[0, :, :, :3], "af3d_equirect")
 
-        if glb_path and os.path.isfile(glb_path):
+        glb_path = find_model_path(glb_path)
+        if model_3d is not None:
+            base = os.path.join(folder_paths.get_temp_directory(), f"af3d_mesh_{uuid.uuid4().hex[:8]}")
+            payload["glb"] = os.path.basename(save_model_3d(model_3d, base))
+        elif glb_path:
             ext = os.path.splitext(glb_path)[1].lower() or ".glb"
             fname = f"af3d_mesh_{uuid.uuid4().hex[:8]}{ext}"
             dst = os.path.join(folder_paths.get_temp_directory(), fname)
