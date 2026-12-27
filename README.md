@@ -489,11 +489,11 @@ The two SDXL examples also use the Comfyroll node pack (nodes starting with `CR`
 
 Each of these uses every Arch Forge node, from a text prompt to a finished video. They create their own concept image, so you do not need an input file.
 
-| File | Style | Video |
-|---|---|---|
-| `style-hillside-megastructure.json` | Monumental terraced city at dusk | 10 s reveal from above, 1920×1080 |
-| `style-cyberpunk-street.json` | Rainy neon street block at night | 8 s arc, vertical 1080×1920 |
-| `style-metaverse-plaza.json` | Bright low-poly landmark, inspired by social worlds such as Decentraland | 8 s looping orbit, 1920×1080 |
+| MOSS | SDXL | Style | Video |
+|---|---|---|---|
+| `3D-MOSS-hillside-megastructure.json` | `3D-hillside-megastructure.json` | Monumental terraced city at dusk | 10 s reveal from above, 1920×1080 |
+| `3D-MOSS-cyberpunk-street.json` | `3D-cyberpunk-street.json` | Rainy neon street block at night | 8 s arc, vertical 1080×1920 |
+| `3D-MOSS-metaverse-plaza.json` | `3D-metaverse-plaza.json` | Bright low-poly landmark, inspired by social worlds such as Decentraland | 8 s looping orbit, 1920×1080 |
 
 ```text
 1. Concept image ─► Arch Forge ─► 3. Image to 3D (Pixal3D) ─► 4. 3D Viewer + 3D Video Render
@@ -502,6 +502,8 @@ Each of these uses every Arch Forge node, from a text prompt to a finished video
 ```
 
 They need a current ComfyUI with its built-in Pixal3D nodes, both [node packs](#2-install-the-node-packs-it-uses) and extra models. The **Read me first** note inside each workflow lists the models with download links. To start from your own sketch, connect a **Load Image** node to `input_image` in place of the generated concept.
+
+The MOSS versions make the 360° world with [MOSS-Image 360](https://huggingface.co/jimmycarter/moss-image-360), a 10 GB model. After downloading it, rename it to `moss_image_360.safetensors` and put it in `diffusion_models`.
 
 The plaza model is reduced to 40,000 triangles, Decentraland's limit for four parcels. Check scale, materials and file size yourself before publishing a scene. Arch Forge is not affiliated with Decentraland.
 
@@ -621,7 +623,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/jilt/ArchForge/
 - Added **Arch Forge Camera Path** and **Arch Forge 3D Video Render** for low VRAM GLB → MP4 presentations.
 - The 3D viewer accepts ComfyUI File3D models, plays camera paths and GLB animations, and can show a panorama behind a model.
 - Rewrote the README, including documentation for the 360° nodes.
-- Added three complete style workflows that use every node in the suite.
+- Added three complete style workflows that use every node in the suite, each in a MOSS and an SDXL version.
 
 ### v1.1.1
 - Added built-in **PULSE / LocalSR** upscaler support.
