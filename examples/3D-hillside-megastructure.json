@@ -1,8 +1,8 @@
 {
  "id": "639917a0-f968-5318-a1c7-345c24c86508",
  "revision": 0,
- "last_node_id": 431,
- "last_link_id": 117,
+ "last_node_id": 435,
+ "last_link_id": 134,
  "nodes": [
   {
    "id": 401,
@@ -967,7 +967,8 @@
       11,
       20,
       58,
-      83
+      83,
+      118
      ]
     }
    ],
@@ -1669,7 +1670,8 @@
      "name": "MOGE_MODEL",
      "type": "MOGE_MODEL",
      "links": [
-      33
+      33,
+      127
      ]
     }
    ],
@@ -1773,7 +1775,8 @@
      "type": "MASK",
      "links": [
       86,
-      109
+      109,
+      120
      ]
     }
    ],
@@ -1814,7 +1817,6 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      79,
       80,
       82
      ]
@@ -1898,7 +1900,7 @@
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 79
+     "link": 118
     }
    ],
    "outputs": [
@@ -1906,7 +1908,7 @@
      "name": "moge_geometry",
      "type": "MOGE_GEOMETRY",
      "links": [
-      70
+      119
      ]
     }
    ],
@@ -1930,63 +1932,15 @@
     "force_projection": true,
     "apply_mask": true,
     "refine_steps": 3
-   }
-  },
-  {
-   "id": 242,
-   "type": "MoGeGeometryToFOV",
-   "pos": [
-    1510,
-    1980
-   ],
-   "size": [
-    300,
-    110
-   ],
-   "flags": {},
-   "order": 28,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "moge_geometry",
-     "type": "MOGE_GEOMETRY",
-     "link": 70
-    }
-   ],
-   "outputs": [
-    {
-     "name": "fov",
-     "type": "FLOAT",
-     "links": [
-      78
-     ]
-    },
-    {
-     "name": "focal_pixels",
-     "type": "FLOAT",
-     "links": []
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "MoGeGeometryToFOV",
-    "cnr_id": "comfy-core",
-    "ver": "0.33.0"
    },
-   "widgets_values": [
-    "horizontal",
-    "degrees"
-   ],
-   "widgets_values_named": {
-    "axis": "horizontal",
-    "unit": "degrees"
-   }
+   "title": "MoGe on the full photo"
   },
   {
    "id": 298,
    "type": "Pixal3DConditioning",
    "pos": [
     1510,
-    2150
+    2220
    ],
    "size": [
     230,
@@ -2012,7 +1966,7 @@
      "widget": {
       "name": "camera_angle_x"
      },
-     "link": 78
+     "link": 121
     }
    ],
    "outputs": [
@@ -2050,7 +2004,7 @@
    "type": "EmptyTrellis2LatentStructure",
    "pos": [
     1510,
-    2300
+    2340
    ],
    "size": [
     250,
@@ -2934,12 +2888,18 @@
    ],
    "size": [
     380,
-    330
+    350
    ],
    "flags": {},
-   "order": 46,
+   "order": 54,
    "mode": 0,
-   "inputs": [],
+   "inputs": [
+    {
+     "name": "scene",
+     "type": "ARCHFORGE_SCENE",
+     "link": 134
+    }
+   ],
    "outputs": [
     {
      "name": "camera_path",
@@ -2962,7 +2922,7 @@
     1,
     20,
     0,
-    120,
+    60,
     0,
     false
    ]
@@ -2979,7 +2939,7 @@
     1080
    ],
    "flags": {},
-   "order": 47,
+   "order": 64,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -2987,7 +2947,7 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# Hillside Megastructure\nA monumental terraced city at dusk. The camera comes down from a high, distant view: an opening shot for a game, a film pitch or a large masterplan.\n\n**Glow:** *Make the lights glow* picks bright, saturated colours; its preview shows what will shine. Raise `brightness_threshold` if too much glows. `bloom` on the video node sets the halo.\n\n## Before the first run\n1. Update ComfyUI. The 3D step needs its **Pixal3D** nodes.\n2. Install **ComfyUI's ControlNet Auxiliary Preprocessors** and **WAS Node Suite (Revised)** in ComfyUI Manager. Do not use WAS Node Suite v3.\n3. Select your own files where a name is not on your computer.\n\n## Models\n**Groups 1 and 2**\n- `checkpoints`: any SDXL checkpoint\n- `controlnet`: canny and depth ControlNets for SDXL\n- `vae`: `sdxl_vae.safetensors`, or choose *Checkpoint VAE*\n- `upscale_models`: `RealESRGAN_x2plus.pth`\n- `loras`: [View360.safetensors](https://huggingface.co/artificialguybr/360Redmond/resolve/main/View360.safetensors)\n\n**Group 3**\n- `diffusion_models`: [pixal3d_int8_convrot](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors)\n- `vae`: [trellis_2_shape_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors), [trellis_2_texture_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors)\n- `clip_vision`: [dino_v3_L_naf](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors)\n- `geometry_estimation`: [moge_2_vitl_normal](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors)\n- `background_removal`: [birefnet](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors)\n\n## Tips\n- **Camera angle:** the picture is prompted to look down about 20 degrees. If yours differs, use the same number in three places: `pitch_deg` on *Photo placed in the panorama* and `angle_x` on *Level the building* (both negative), and `elevation_deg` on Camera Path. If the model leans, adjust `angle_x` first.\n- **Background match:** `start_azimuth_deg` 0 is the direction the picture was taken from. The building and background line up best there and drift apart as the camera moves away.\n- **Your own sketch:** add **Load Image** and connect it to `input_image` on Arch Forge, in place of the generated concept.\n- **Work in steps:** select a group's title and press **Ctrl+M** to mute it while you tune the others. Mute group 4 when you mute group 3.\n- **Faster test:** set Camera Path to 1280x720 and 3 seconds.\n- **Low VRAM:** set `supersample` to 1 on the video node.\n"
+    "# Hillside Megastructure\nA monumental terraced city at dusk. The camera starts on the picture, then rises and pulls back to show the whole site: an establishing shot for a game, a film pitch or a large masterplan.\n\n**Glow:** *Make the lights glow* picks bright, saturated colours; its preview shows what will shine. Raise `brightness_threshold` if too much glows. `bloom` on the video node sets the halo.\n\n## Before the first run\n1. Update ComfyUI. The 3D step needs its **Pixal3D** nodes.\n2. Install **ComfyUI's ControlNet Auxiliary Preprocessors** and **WAS Node Suite (Revised)** in ComfyUI Manager. Do not use WAS Node Suite v3.\n3. Select your own files where a name is not on your computer.\n\n## Models\n**Groups 1 and 2**\n- `checkpoints`: any SDXL checkpoint\n- `controlnet`: canny and depth ControlNets for SDXL\n- `vae`: `sdxl_vae.safetensors`, or choose *Checkpoint VAE*\n- `upscale_models`: `RealESRGAN_x2plus.pth`\n- `loras`: [View360.safetensors](https://huggingface.co/artificialguybr/360Redmond/resolve/main/View360.safetensors)\n\n**Group 3**\n- `diffusion_models`: [pixal3d_int8_convrot](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors)\n- `vae`: [trellis_2_shape_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors), [trellis_2_texture_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors)\n- `clip_vision`: [dino_v3_L_naf](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors)\n- `geometry_estimation`: [moge_2_vitl_normal](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors)\n- `background_removal`: [birefnet](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors)\n\n## Tips\n- **Camera match:** MoGe reads the camera from the full picture, and the video opens on that same view. If the building leans or the ground looks tilted, set `ground` to *manual* on *Read the photo's camera* and enter the angle in `pitch_deg` (-20 looks down 20 degrees).\n- **Background:** *Ground and surroundings* gives the panorama depth, so it moves with the camera. If nearby things stretch, disconnect `panorama_geometry` for a flat ground and a dome. A lower `dome_radius` gives more parallax.\n- **Camera move:** short sweeps look best, because the back of the scene was never in the picture. `reverse` ends on the picture instead of starting there.\n- **Your own sketch:** add **Load Image** and connect it to `input_image` on Arch Forge, in place of the generated concept.\n- **Work in steps:** select a group's title and press **Ctrl+M** to mute it while you tune the others. Mute group 4 when you mute group 3.\n- **Faster test:** set Camera Path to 1280x720 and 3 seconds.\n- **Low VRAM:** set `supersample` to 1 on the video node.\n"
    ],
    "title": "Read me first"
   },
@@ -3003,7 +2963,7 @@
     170
    ],
    "flags": {},
-   "order": 48,
+   "order": 55,
    "mode": 0,
    "inputs": [
     {
@@ -3015,6 +2975,22 @@
      "name": "subject_mask",
      "type": "MASK",
      "link": 109
+    },
+    {
+     "name": "fov_deg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "fov_deg"
+     },
+     "link": 122
+    },
+    {
+     "name": "pitch_deg",
+     "type": "FLOAT",
+     "widget": {
+      "name": "pitch_deg"
+     },
+     "link": 123
     }
    ],
    "outputs": [
@@ -3058,7 +3034,7 @@
     60
    ],
    "flags": {},
-   "order": 49,
+   "order": 56,
    "mode": 0,
    "inputs": [
     {
@@ -3098,7 +3074,7 @@
     60
    ],
    "flags": {},
-   "order": 50,
+   "order": 57,
    "mode": 0,
    "inputs": [
     {
@@ -3138,7 +3114,7 @@
     270
    ],
    "flags": {},
-   "order": 51,
+   "order": 58,
    "mode": 0,
    "inputs": [
     {
@@ -3197,7 +3173,7 @@
     90
    ],
    "flags": {},
-   "order": 52,
+   "order": 59,
    "mode": 0,
    "inputs": [
     {
@@ -3239,7 +3215,7 @@
     60
    ],
    "flags": {},
-   "order": 53,
+   "order": 60,
    "mode": 0,
    "inputs": [
     {
@@ -3278,7 +3254,7 @@
     110
    ],
    "flags": {},
-   "order": 54,
+   "order": 61,
    "mode": 0,
    "inputs": [
     {
@@ -3294,7 +3270,9 @@
      "links": [
       30,
       112,
-      116
+      116,
+      128,
+      129
      ]
     },
     {
@@ -3323,7 +3301,7 @@
     190
    ],
    "flags": {},
-   "order": 55,
+   "order": 65,
    "mode": 0,
    "inputs": [
     {
@@ -3371,7 +3349,7 @@
     460
    ],
    "flags": {},
-   "order": 56,
+   "order": 66,
    "mode": 0,
    "inputs": [
     {
@@ -3421,7 +3399,7 @@
     210
    ],
    "flags": {},
-   "order": 57,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
@@ -3480,7 +3458,7 @@
     110
    ],
    "flags": {},
-   "order": 58,
+   "order": 47,
    "mode": 0,
    "inputs": [
     {
@@ -3555,7 +3533,7 @@
     140
    ],
    "flags": {},
-   "order": 59,
+   "order": 49,
    "mode": 0,
    "inputs": [
     {
@@ -3606,7 +3584,7 @@
     200
    ],
    "flags": {},
-   "order": 60,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
@@ -3661,7 +3639,7 @@
     170
    ],
    "flags": {},
-   "order": 61,
+   "order": 50,
    "mode": 0,
    "inputs": [
     {
@@ -3726,7 +3704,7 @@
     220
    ],
    "flags": {},
-   "order": 62,
+   "order": 51,
    "mode": 0,
    "inputs": [
     {
@@ -3775,7 +3753,7 @@
     300
    ],
    "flags": {},
-   "order": 63,
+   "order": 67,
    "mode": 0,
    "inputs": [
     {
@@ -3802,7 +3780,7 @@
     80
    ],
    "flags": {},
-   "order": 64,
+   "order": 52,
    "mode": 0,
    "inputs": [
     {
@@ -3816,7 +3794,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      107
+      124
      ]
     }
    ],
@@ -3833,47 +3811,6 @@
    }
   },
   {
-   "id": 425,
-   "type": "RotateMesh",
-   "pos": [
-    4620,
-    2020
-   ],
-   "size": [
-    300,
-    180
-   ],
-   "flags": {},
-   "order": 65,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "mesh",
-     "type": "MESH",
-     "link": 107
-    }
-   ],
-   "outputs": [
-    {
-     "name": "mesh",
-     "type": "MESH",
-     "links": [
-      108
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "RotateMesh"
-   },
-   "widgets_values": [
-    "euler_xyz",
-    -20.0,
-    0.0,
-    0.0
-   ],
-   "title": "Level the building (minus the photo angle)"
-  },
-  {
    "id": 285,
    "type": "MeshToFile3D",
    "pos": [
@@ -3885,13 +3822,13 @@
     40
    ],
    "flags": {},
-   "order": 66,
+   "order": 68,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 108
+     "link": 125
     }
    ],
    "outputs": [
@@ -3923,7 +3860,7 @@
     300
    ],
    "flags": {},
-   "order": 67,
+   "order": 69,
    "mode": 0,
    "inputs": [
     {
@@ -3953,7 +3890,7 @@
     690
    ],
    "flags": {},
-   "order": 68,
+   "order": 70,
    "mode": 0,
    "inputs": [
     {
@@ -3980,6 +3917,11 @@
      "name": "camera_path",
      "type": "STRING",
      "link": 113
+    },
+    {
+     "name": "background_3d",
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
+     "link": 132
     }
    ],
    "outputs": [],
@@ -4000,10 +3942,10 @@
    ],
    "size": [
     420,
-    560
+    590
    ],
    "flags": {},
-   "order": 69,
+   "order": 71,
    "mode": 0,
    "inputs": [
     {
@@ -4020,6 +3962,11 @@
      "name": "panorama",
      "type": "IMAGE",
      "link": 116
+    },
+    {
+     "name": "background_3d",
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
+     "link": 133
     }
    ],
    "outputs": [
@@ -4046,7 +3993,7 @@
    },
    "widgets_values": [
     "studio_dark",
-    true,
+    false,
     true,
     2.4,
     -60,
@@ -4074,7 +4021,7 @@
     420
    ],
    "flags": {},
-   "order": 70,
+   "order": 72,
    "mode": 0,
    "inputs": [
     {
@@ -4088,6 +4035,233 @@
     "Node name for S&R": "PreviewImage"
    },
    "title": "First frame"
+  },
+  {
+   "id": 432,
+   "type": "ArchForgePhotoScene",
+   "pos": [
+    1510,
+    1980
+   ],
+   "size": [
+    300,
+    210
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 119
+    },
+    {
+     "name": "subject_mask",
+     "type": "MASK",
+     "link": 120
+    }
+   ],
+   "outputs": [
+    {
+     "name": "scene",
+     "type": "ARCHFORGE_SCENE",
+     "links": [
+      126
+     ]
+    },
+    {
+     "name": "photo_fov",
+     "type": "FLOAT",
+     "links": [
+      122
+     ]
+    },
+    {
+     "name": "pixal3d_fov",
+     "type": "FLOAT",
+     "links": [
+      121
+     ]
+    },
+    {
+     "name": "pitch_deg",
+     "type": "FLOAT",
+     "links": [
+      123
+     ]
+    },
+    {
+     "name": "info",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgePhotoScene"
+   },
+   "widgets_values": [
+    1.1,
+    "auto",
+    -20.0
+   ],
+   "title": "Read the photo's camera"
+  },
+  {
+   "id": 433,
+   "type": "ArchForgePlaceBuilding",
+   "pos": [
+    4620,
+    2020
+   ],
+   "size": [
+    300,
+    110
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mesh",
+     "type": "MESH",
+     "link": 124
+    },
+    {
+     "name": "scene",
+     "type": "ARCHFORGE_SCENE",
+     "link": 126
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mesh",
+     "type": "MESH",
+     "links": [
+      125
+     ]
+    },
+    {
+     "name": "scene",
+     "type": "ARCHFORGE_SCENE",
+     "links": [
+      130,
+      134
+     ]
+    },
+    {
+     "name": "info",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgePlaceBuilding"
+   },
+   "widgets_values": [],
+   "title": "Real size and position"
+  },
+  {
+   "id": 434,
+   "type": "MoGePanoramaInference",
+   "pos": [
+    2100,
+    2760
+   ],
+   "size": [
+    380,
+    220
+   ],
+   "flags": {},
+   "order": 62,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "moge_model",
+     "type": "MOGE_MODEL",
+     "link": 127
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 128
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moge_geometry",
+     "type": "MOGE_GEOMETRY",
+     "links": [
+      131
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "MoGePanoramaInference"
+   },
+   "widgets_values": [
+    9,
+    512,
+    1920,
+    4,
+    3
+   ],
+   "title": "Depth of the surroundings"
+  },
+  {
+   "id": 435,
+   "type": "ArchForgeSceneBackground",
+   "pos": [
+    2100,
+    3040
+   ],
+   "size": [
+    380,
+    150
+   ],
+   "flags": {},
+   "order": 63,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "panorama",
+     "type": "IMAGE",
+     "link": 129
+    },
+    {
+     "name": "scene",
+     "type": "ARCHFORGE_SCENE",
+     "link": 130
+    },
+    {
+     "name": "panorama_geometry",
+     "type": "MOGE_GEOMETRY",
+     "link": 131
+    }
+   ],
+   "outputs": [
+    {
+     "name": "background_3d",
+     "type": "FILE_3D_GLB",
+     "links": [
+      132,
+      133
+     ]
+    },
+    {
+     "name": "info",
+     "type": "STRING",
+     "links": []
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgeSceneBackground"
+   },
+   "widgets_values": [
+    1.8,
+    8.0
+   ],
+   "title": "Ground and surroundings"
   }
  ],
  "links": [
@@ -4644,14 +4818,6 @@
    "MESH"
   ],
   [
-   70,
-   56,
-   0,
-   242,
-   0,
-   "MOGE_GEOMETRY"
-  ],
-  [
    71,
    126,
    0,
@@ -4690,22 +4856,6 @@
    298,
    0,
    "CLIP_VISION"
-  ],
-  [
-   78,
-   242,
-   0,
-   298,
-   2,
-   "FLOAT"
-  ],
-  [
-   79,
-   312,
-   0,
-   56,
-   1,
-   "IMAGE"
   ],
   [
    80,
@@ -4924,22 +5074,6 @@
    "IMAGE"
   ],
   [
-   107,
-   260,
-   0,
-   425,
-   0,
-   "MESH"
-  ],
-  [
-   108,
-   425,
-   0,
-   285,
-   0,
-   "MESH"
-  ],
-  [
    109,
    192,
    0,
@@ -5010,6 +5144,142 @@
    430,
    0,
    "IMAGE"
+  ],
+  [
+   118,
+   408,
+   0,
+   56,
+   1,
+   "IMAGE"
+  ],
+  [
+   119,
+   56,
+   0,
+   432,
+   0,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   120,
+   192,
+   0,
+   432,
+   1,
+   "MASK"
+  ],
+  [
+   121,
+   432,
+   2,
+   298,
+   2,
+   "FLOAT"
+  ],
+  [
+   122,
+   432,
+   1,
+   411,
+   2,
+   "FLOAT"
+  ],
+  [
+   123,
+   432,
+   3,
+   411,
+   3,
+   "FLOAT"
+  ],
+  [
+   124,
+   260,
+   0,
+   433,
+   0,
+   "MESH"
+  ],
+  [
+   125,
+   433,
+   0,
+   285,
+   0,
+   "MESH"
+  ],
+  [
+   126,
+   432,
+   0,
+   433,
+   1,
+   "ARCHFORGE_SCENE"
+  ],
+  [
+   127,
+   55,
+   0,
+   434,
+   0,
+   "MOGE_MODEL"
+  ],
+  [
+   128,
+   420,
+   0,
+   434,
+   1,
+   "IMAGE"
+  ],
+  [
+   129,
+   420,
+   0,
+   435,
+   0,
+   "IMAGE"
+  ],
+  [
+   130,
+   433,
+   1,
+   435,
+   1,
+   "ARCHFORGE_SCENE"
+  ],
+  [
+   131,
+   434,
+   0,
+   435,
+   2,
+   "MOGE_GEOMETRY"
+  ],
+  [
+   132,
+   435,
+   0,
+   428,
+   5,
+   "FILE_3D_GLB"
+  ],
+  [
+   133,
+   435,
+   0,
+   429,
+   3,
+   "FILE_3D_GLB"
+  ],
+  [
+   134,
+   433,
+   1,
+   426,
+   0,
+   "ARCHFORGE_SCENE"
   ]
  ],
  "groups": [
@@ -5058,7 +5328,7 @@
    "bounding": [
     -20,
     2670,
-    2100,
+    2560,
     800
    ],
    "color": "#3f8f5f",

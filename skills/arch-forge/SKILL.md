@@ -30,6 +30,10 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 | `ArchForgeEquirectSeamFix` | Arch Forge Equirectangular Seam Fix (360°) | `ArchForge/360` | Fixes or prepares the horizontal wrap seam (`feather_blend`, `roll_50_for_inpaint` + `seam_mask`, `unroll_50`). |
 | `ArchForgeEquirectSlicer` | Arch Forge Equirectangular Slicer (360°) | `ArchForge/360` | Slices a 2:1 equirectangular panorama into distortion-free perspective views (`cubemap_6`, `ring_4`, `ring_6`, `ring_8`) + `camera_json`. |
 | `ArchForgePhotoToEquirect` | Arch Forge Photo to 360° Panorama | `ArchForge/360` | Places a photo on the front of a 2:1 panorama (`fov_deg`, `yaw_deg`, `pitch_deg`) and outputs an `inpaint_mask` for the rest and for `subject_mask`. |
+| `ArchForgePhotoScene` | Arch Forge Photo Scene (MoGe) | `ArchForge/3D` | From `MoGeInference` on the full photo plus the subject mask: `scene`, `photo_fov`, `pixal3d_fov` (already converted to the crop) and `pitch_deg`. |
+| `ArchForgePlaceBuilding` | Arch Forge Place Building (3D) | `ArchForge/3D` | Levels the unrotated Pixal3D `MESH` and scales it to the depth in the mask. Replaces `RotateMesh`. Its `scene` output goes to `ArchForgeCameraPath` and `ArchForgeSceneBackground`. |
+| `ArchForgeSceneBackground` | Arch Forge Scene Background (3D) | `ArchForge/3D` | Panorama (+ optional `MoGePanoramaInference` geometry) → `background_3d` GLB with a ground plane and parallax, for the viewer and the video renderer. |
+| `ArchForgeAudioCamera` | Arch Forge Audio Camera Motion (3D) | `ArchForge/3D` | `camera_path` + RyanOnTheInside `FEATURE` (e.g. `RhythmFeatureExtractor`, `beat_locations`, `frame_count=0`) → `camera_path` with `push_in` and `speed` on the beats. |
 | `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes (`glb_path` or `model_3d`). Plays `camera_path` and GLB animations. |
 | `ArchForgeCameraPath` | Arch Forge Camera Path (3D) | `ArchForge/3D` | Bakes a camera move (`orbit`, `arc`, `dolly_in`, `crane_up`, `hero_reveal`, `flythrough`), resolution and fps into `camera_path` for the viewer and the video renderer. |
 | `ArchForgeEmissiveTexture` | Arch Forge Emissive Texture (Glow) | `ArchForge/3D` | Adds an emissive map to a textured `MESH` from its bright, saturated colours. Place after `ApplyTextureToMesh`. Pair with `bloom` on the video renderer. |
@@ -142,6 +146,7 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 - **360° equirectangular → 3D Viewer:** `moss-image-360` latent → `ArchForgeCircularVAEDecode` (`pad_latent_cols=16`) → `ArchForgeEquirectSeamFix` (`feather_blend`, `seam_width_px=32`) → `ArchForgeEquirectSlicer` (`cubemap_6` or `ring_6`, `face_size=1024`) → `ArchForge3DViewer` (`views` + `camera_json`, or `glb_path`).
 
 - **GLB → presentation video:** `MeshToFile3D` → `ArchForge3DVideoRender` (`model_3d`), with `ArchForgeCameraPath` → `camera_path` on both the renderer and `ArchForge3DViewer`. Low VRAM: `free_vram_first=true`, `supersample=1`, `max_texture_size=1024`. Flythrough: `plinth=false`, `fov_deg=60–75`.
+- **Background with parallax:** `ArchForgePhotoScene` → `ArchForgePlaceBuilding` → `scene` on `ArchForgeCameraPath` and `ArchForgeSceneBackground` → `background_3d` on the viewer and the renderer, `plinth=false`. The path then opens on the photo's camera.
 
 ## Troubleshooting Checklist
 

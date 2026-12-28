@@ -118,7 +118,11 @@ def geometry_bytes(meshes):
 
 
 def load_model(gfx, path, max_texture_size):
-    """Load the model centred on the origin with its longest side at 2 units, as the Three.js viewer does."""
+    """Load the model centred on the origin with its longest side at 2 units, as the Three.js viewer does.
+
+    Also returns that centre and scale. A scene's background and camera get the same ones, so the building keeps its
+    measured size against them while shadows and lights can rely on a fixed range.
+    """
     gltf = gfx.load_gltf(path, quiet=False, remote_ok=False)
     root = gltf.scene or (gltf.scenes[0] if gltf.scenes else None)
     if root is None:
@@ -134,9 +138,25 @@ def load_model(gfx, path, max_texture_size):
     wrapper = gfx.Group()
     wrapper.add(root)
     wrapper.local.scale = (scale, scale, scale)
-    wrapper.local.position = -(bounds[0] + bounds[1]) * 0.5 * scale
+    centre = (bounds[0] + bounds[1]) * 0.5
+    wrapper.local.position = -centre * scale
     texture_bytes = limit_textures(gfx, meshes, max_texture_size)
-    return gltf, wrapper, meshes, extent * scale, texture_bytes
+    return gltf, wrapper, meshes, extent * scale, texture_bytes, centre, scale
+
+
+def load_background(gfx, path, centre, scale):
+    """Load the scene's surroundings. They already carry the light of the picture, so no lights apply to them."""
+    gltf = gfx.load_gltf(path, quiet=True, remote_ok=False)
+    root = gltf.scene or gltf.scenes[0]
+    meshes = iter_meshes(gfx, root)
+    for mesh in meshes:
+        mesh.material = gfx.MeshBasicMaterial(map=mesh.material.map, side="both")
+    wrapper = gfx.Group()
+    wrapper.add(root)
+    wrapper.local.scale = (scale, scale, scale)
+    wrapper.local.position = -centre * scale
+    bounds = wrapper.get_world_bounding_box()
+    return wrapper, meshes, float(np.linalg.norm(bounds[1] - bounds[0]))
 
 
 def make_bloom_pass(strength, levels):
@@ -240,7 +260,7 @@ def add_plinth(gfx, scene, extent, shadows):
 class VideoWriter:
     """Streaming H.264 encoder: holds only the encoder's own look-ahead frames."""
 
-    def __init__(self, path, width, height, fps, crf):
+    def __init__(self, path, width, height, fps, crf, audio=None, sample_rate=0):
         import av
 
         self._av = av
@@ -253,16 +273,35 @@ class VideoWriter:
         context = self._stream.codec_context
         # BT.709, limited range. Untagged HD video shows shifted colours in some players.
         context.color_primaries = context.color_trc = context.colorspace = context.color_range = 1
+        self._fps, self._audio, self._rate = fps, audio, sample_rate  # audio: float32, channels x samples
+        self._frames = self._samples = 0
+        if audio is not None:
+            self._sound = self._container.add_stream("aac", rate=sample_rate)
+            self._sound.layout = "stereo" if audio.shape[0] == 2 else "mono"
+            self._sound.bit_rate = 192000
 
     def write(self, rgb):
         frame = self._av.VideoFrame.from_ndarray(rgb, format="rgb24")
         frame = frame.reformat(format="yuv420p", dst_colorspace=1)
         self._container.mux(self._stream.encode(frame))
+        self._frames += 1
+        if self._audio is None:
+            return
+        # Keep the sound level with the picture, so the file never has to buffer one of them. It ends with the video.
+        end = min(round(self._frames / self._fps * self._rate), self._audio.shape[1])
+        if end > self._samples:
+            piece = self._av.AudioFrame.from_ndarray(
+                np.ascontiguousarray(self._audio[:, self._samples:end]), format="fltp", layout=self._sound.layout.name)
+            piece.sample_rate, piece.pts = self._rate, self._samples
+            self._container.mux(self._sound.encode(piece))
+            self._samples = end
 
     def close(self, flush=True):
         try:
             if flush:
                 self._container.mux(self._stream.encode(None))
+                if self._samples:
+                    self._container.mux(self._sound.encode(None))
         finally:
             self._container.close()
 
@@ -280,7 +319,7 @@ def render(job):
 
     select_power_preference("high-performance")
     send(stage="Loading model")
-    gltf, model, meshes, extent, texture_bytes = load_model(gfx, job["model"], job["max_texture_size"])
+    gltf, model, meshes, extent, texture_bytes, centre, scale = load_model(gfx, job["model"], job["max_texture_size"])
 
     # ---- scene
     scene = gfx.Scene()
@@ -299,6 +338,11 @@ def render(job):
     else:
         scene.add(gfx.Background(None, gfx.BackgroundMaterial(job["background_bottom"], job["background_top"])))
     scene.add(model)
+    background_meshes, depth_range = [], (0.01, 100.0)
+    if job.get("background"):
+        background, background_meshes, span = load_background(gfx, job["background"], centre, scale)
+        scene.add(background)
+        depth_range = (0.02, max(100.0, 2.0 * span))
     add_sun(gfx, scene, job)
     for mesh in meshes:
         mesh.cast_shadow = mesh.receive_shadow = job["shadows"]
@@ -320,7 +364,11 @@ def render(job):
     # ---- camera. pygfx measures fov over the mean of width and height; the path stores it vertically.
     aspect = width / height
     fov = 2.0 * math.degrees(math.atan(math.tan(math.radians(path["fov_deg"]) * 0.5) * (1.0 + aspect) * 0.5))
-    camera = gfx.PerspectiveCamera(fov, aspect, depth_range=(0.01, 100.0))
+    camera = gfx.PerspectiveCamera(fov, aspect, depth_range=depth_range)
+    if path.get("space") == "scene":
+        # From the scene's metres to the model's normalized space.
+        frames = (np.array(frames).reshape(-1, 2, 3) - centre) * scale
+        frames = frames.reshape(-1, 6).tolist()
     scene.add(camera)
 
     # ---- renderer
@@ -343,7 +391,7 @@ def render(job):
         # Estimate: colour, pick, depth-stencil and post-processing targets are about 32 bytes per internal pixel.
         # Bloom adds 8 for the float buffers and about 3 for its half-size blur chain.
         vram_mb=round((
-            texture_bytes + geometry_bytes(meshes) + cube.nbytes * 4 / 3 + internal_pixels * (43 if bloom > 0 else 32)
+            texture_bytes + geometry_bytes(meshes + background_meshes) + cube.nbytes * 4 / 3 + internal_pixels * (43 if bloom > 0 else 32)
             + (1024 * 1024 * 4 if job["shadows"] else 0)
         ) / 1e6),
     )
@@ -360,7 +408,8 @@ def render(job):
 
     canvas.request_draw(draw)
 
-    writer = VideoWriter(job["output"], width, height, fps, job["crf"])
+    audio = np.load(job["audio"]) if job.get("audio") else None
+    writer = VideoWriter(job["output"], width, height, fps, job["crf"], audio, job.get("audio_rate", 0))
     finished = False
     try:
         previous = None

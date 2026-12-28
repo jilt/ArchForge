@@ -20,7 +20,7 @@ import comfy.utils
 import folder_paths
 
 from .camera_path import parse_camera_path
-from .model_source import MODEL_3D_TYPES, MODEL_EXTENSIONS, find_model_path, save_model_3d
+from .model_source import MODEL_3D_TYPES, MODEL_EXTENSIONS, check_background, find_model_path, save_model_3d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKER = os.path.join(HERE, "render_worker.py")
@@ -44,6 +44,14 @@ def _check_dependencies():
         f"Arch Forge 3D Video Render needs extra packages ({', '.join(missing)}). Install them, then restart "
         f'ComfyUI:\n"{sys.executable}" -m pip install -r "{os.path.join(HERE, "requirements.txt")}"'
     )
+
+
+def _save_audio(audio, path):
+    """Store ComfyUI audio as mono or stereo float32 for the worker, turned down if it would clip."""
+    waveform = audio["waveform"][0].detach().cpu().float().numpy()[:2]
+    peak = float(np.abs(waveform).max(initial=0.0))
+    np.save(path, waveform / peak if peak > 1.0 else waveform)
+    return path
 
 
 def _video_from_file(path):
@@ -144,6 +152,10 @@ class ArchForge3DVideoRender:
                                         "tooltip": "Used when model_3d is not connected. Absolute, or relative to "
                                                    "the output, input or temp folder."}),
                 "panorama": ("IMAGE", {"tooltip": "2:1 equirectangular image used as sky and lighting."}),
+                "background_3d": (MODEL_3D_TYPES, {"tooltip": "From Scene Background: a ground and surroundings with "
+                                                              "depth, shown in place of the flat sky. Turn plinth "
+                                                              "off."}),
+                "audio": ("AUDIO", {"tooltip": "Soundtrack. It starts with the video and is cut to its length."}),
                 "bloom": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 3.0, "step": 0.05,
                                     "tooltip": "Soft halo around very bright areas, such as an emissive texture. "
                                                "0 turns it off; start at 0.5."}),
@@ -164,9 +176,11 @@ class ArchForge3DVideoRender:
 
     def render(self, camera_path, background, plinth, shadows, sun_intensity, sun_azimuth_deg, sun_elevation_deg,
                environment_intensity, supersample, max_texture_size, quality, play_model_animation, free_vram_first,
-               filename_prefix, model_3d=None, glb_path="", panorama=None, bloom=0.0):
+               filename_prefix, model_3d=None, glb_path="", panorama=None, bloom=0.0,
+               background_3d=None, audio=None):
         _check_dependencies()
         path = parse_camera_path(camera_path)
+        check_background(background_3d, path)
         temp_root = folder_paths.get_temp_directory()
         os.makedirs(temp_root, exist_ok=True)
         work_dir = tempfile.mkdtemp(prefix="archforge_render_", dir=temp_root)
@@ -186,6 +200,10 @@ class ArchForge3DVideoRender:
                 panorama_path = os.path.join(work_dir, "panorama.png")
                 Image.fromarray(pixels).save(panorama_path, compress_level=1)
 
+            background_path = None
+            if background_3d is not None:
+                background_path = save_model_3d(background_3d, os.path.join(work_dir, "background"))
+
             folder, name, counter, subfolder, _ = folder_paths.get_save_image_path(
                 filename_prefix, folder_paths.get_output_directory(), path["width"], path["height"])
             filename = f"{name}_{counter:05}_.mp4"
@@ -198,6 +216,9 @@ class ArchForge3DVideoRender:
                 "output": output,
                 "poster": poster_path,
                 "panorama": panorama_path,
+                "background": background_path,
+                "audio": _save_audio(audio, os.path.join(work_dir, "audio.npy")) if audio is not None else None,
+                "audio_rate": int(audio["sample_rate"]) if audio is not None else 0,
                 "background_bottom": bottom,
                 "background_top": top,
                 "plinth": plinth,

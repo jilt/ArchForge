@@ -129,6 +129,11 @@ function createViewerWidget(node) {
         const f = path.frames[Math.floor(seconds * path.fps) % count];
         s.camera.position.set(f[0], f[1], f[2]);
         s.controls.target.set(f[3], f[4], f[5]);
+        if (path.space === "scene") {
+            // From the scene's metres to the model's normalized space, as in the MP4 renderer.
+            s.camera.position.sub(s.modelCenter).multiplyScalar(s.modelScale);
+            s.controls.target.sub(s.modelCenter).multiplyScalar(s.modelScale);
+        }
         s.camera.lookAt(s.controls.target);
         // Widen the vertical fov when the widget is narrower than the video, so nothing in frame is cut off.
         const half = Math.tan((path.fov_deg * Math.PI) / 360);
@@ -235,6 +240,8 @@ function createViewerWidget(node) {
             playing: false,
             mixer: null,
             sky: null,
+            modelCenter: new THREE.Vector3(),
+            modelScale: 1,
             dispose: () => {
                 cancelAnimationFrame(rafId);
                 ro.disconnect();
@@ -285,7 +292,7 @@ function createViewerWidget(node) {
 
             if (payload.glb) {
                 s.mode = "glb";
-                if (payload.equirect) {
+                if (payload.equirect && !payload.background) {
                     // Panorama centre sits on -Z, behind the model, as in the MP4 renderer.
                     const tex = texLoader.load(viewUrl(payload.equirect));
                     tex.colorSpace = THREE.SRGBColorSpace;
@@ -309,6 +316,19 @@ function createViewerWidget(node) {
                         root.position.sub(center).multiplyScalar(scale);
                         root.scale.setScalar(scale);
                         s.contentGroup.add(root);
+                        s.modelCenter.copy(center);
+                        s.modelScale = scale;
+                        if (payload.background) {
+                            loader.load(viewUrl(payload.background), (surroundings) => {
+                                if (thisLoad !== loadId) return;
+                                const shell = surroundings.scene;
+                                shell.position.sub(center).multiplyScalar(scale);
+                                shell.scale.setScalar(scale);
+                                s.contentGroup.add(shell);
+                            }, undefined, (err) => {
+                                status.textContent = `Background load error: ${err?.message || err}`;
+                            });
+                        }
                         let glows = false;
                         root.traverse((child) => {
                             const mats = Array.isArray(child.material) ? child.material : [child.material];

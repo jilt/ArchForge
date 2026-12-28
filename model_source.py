@@ -23,6 +23,13 @@ def find_model_path(glb_path):
     return None
 
 
+def check_background(background_3d, path):
+    """The background geometry only lines up with a camera path made in the same scene."""
+    if background_3d is not None and (path or {}).get("space") != "scene":
+        raise ValueError("background_3d needs a camera path from the same scene: connect the scene output of Place "
+                         "Building to Camera Path, and camera_path to this node.")
+
+
 def save_model_3d(model_3d, dest_without_ext):
     """Write a ComfyUI File3D to disk as a .glb/.gltf and return the path."""
     ext = "." + (getattr(model_3d, "format", "") or "glb").lower().lstrip(".")

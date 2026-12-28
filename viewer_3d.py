@@ -9,7 +9,7 @@ from PIL import Image
 import folder_paths
 
 from .camera_path import parse_camera_path
-from .model_source import MODEL_3D_TYPES, find_model_path, save_model_3d
+from .model_source import MODEL_3D_TYPES, check_background, find_model_path, save_model_3d
 
 
 def _save_temp_png(tensor_hwc, prefix: str) -> str:
@@ -34,6 +34,7 @@ class ArchForge3DViewer:
                 "glb_path": ("STRING", {"default": "", "multiline": False}),
                 "model_3d": (MODEL_3D_TYPES,),
                 "camera_path": ("STRING", {"forceInput": True}),
+                "background_3d": (MODEL_3D_TYPES, {"tooltip": "From Scene Background. Shown in place of the flat sky."}),
             },
         }
 
@@ -43,14 +44,20 @@ class ArchForge3DViewer:
     CATEGORY = "ArchForge/360"
 
     def preview(self, views=None, camera_json="", equirect_image=None, glb_path="", model_3d=None,
-                camera_path=""):
+                camera_path="", background_3d=None):
         payload = {
             "views": [],
             "camera_meta": None,
             "equirect": None,
             "glb": None,
+            "background": None,
             "camera_path": parse_camera_path(camera_path) if camera_path else None,
         }
+
+        check_background(background_3d, payload["camera_path"])
+        if background_3d is not None:
+            base = os.path.join(folder_paths.get_temp_directory(), f"af3d_background_{uuid.uuid4().hex[:8]}")
+            payload["background"] = os.path.basename(save_model_3d(background_3d, base))
 
         if views is not None:
             for idx in range(views.shape[0]):

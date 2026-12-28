@@ -40,6 +40,10 @@ Arch Forge is a suite of ComfyUI nodes that run on your own GPU. Give it a drawi
 | **Arch Forge Equirectangular Seam Fix (360°)** | `ArchForge/360` | Blends the panorama seam, or prepares it for inpainting |
 | **Arch Forge Equirectangular Slicer (360°)** | `ArchForge/360` | Cuts a panorama into flat perspective views |
 | **Arch Forge Photo to 360° Panorama** | `ArchForge/360` | Places a photo on the front of a 2:1 panorama and marks the area to repaint for inpainting |
+| **Arch Forge Photo Scene (MoGe)** | `ArchForge/3D` | Reads the photo's camera (field of view, tilt) and depth from MoGe |
+| **Arch Forge Place Building (3D)** | `ArchForge/3D` | Levels the Pixal3D model and gives it the size and distance measured in the photo |
+| **Arch Forge Scene Background (3D)** | `ArchForge/3D` | Turns the panorama into a ground and surroundings with depth |
+| **Arch Forge Audio Camera Motion (3D)** | `ArchForge/3D` | Moves the camera to the beat of a track |
 | **Arch Forge 3D Viewer (360° / GLB)** | `ArchForge/360` | Interactive Three.js viewport for panoramas and GLB models |
 | **Arch Forge Camera Path (3D)** | `ArchForge/3D` | Designs one camera move for both the viewer and the video |
 | **Arch Forge Emissive Texture (Glow)** | `ArchForge/3D` | Makes neon and lit windows on a textured mesh glow |
@@ -392,6 +396,7 @@ An interactive viewport inside the node. Drag to look around, scroll to zoom, an
 | `equirect_image` | A panorama. With a model connected, it becomes the sky behind it |
 | `views` + `camera_json` | The slices from the Slicer |
 | `camera_path` | Plays the camera move on the model |
+| `background_3d` | The ground and surroundings from **Scene Background**, in place of the flat sky |
 
 Every input is optional. A model is shown first, then slices, then the panorama. `model_3d` takes priority over `glb_path`. The first animation stored in the GLB plays automatically.
 
@@ -430,6 +435,52 @@ Camera Path ────┴─► camera_path on both
 | `look_at_height` | 0 | From -1 to 1. 0 is the model's centre. For `flythrough`, the camera height |
 | `reverse` | off | Plays the move backwards |
 
+### A background with depth
+
+A panorama used as sky is infinitely far away, so the building seems to slide over it. These nodes rebuild the space of the photo instead, using ComfyUI's own MoGe nodes:
+
+```text
+Full photo ─► Run MoGe Inference ─► Photo Scene ─┬─► photo_fov, pitch_deg ─► Photo to 360° Panorama
+              Remove Background ───►             ├─► pixal3d_fov ─► Pixal3D Conditioning
+                                                 └─► scene ─► Place Building ◄─ Pixal3D mesh
+Panorama ─► Run MoGe Panorama Inference ─► Scene Background ◄─ scene
+                                                 └─► background_3d on the viewer and the video
+Place Building scene ─► Camera Path
+```
+
+- **Photo Scene** needs MoGe run on the full photo, not the crop. `pixal3d_fov` is already converted to the crop, so keep `pad_factor` the same as on **Crop Image to Mask**.
+- **Place Building** takes the unrotated Pixal3D mesh and replaces **Rotate Mesh**. It matches the mesh to MoGe's depth inside the mask. Sizes are in metres, but they are estimates: do not use them as survey data.
+- **Scene Background** keeps the view from the photo's camera unchanged and adds parallax everywhere else. Without `panorama_geometry` it makes a flat ground and a dome.
+- With `scene` connected, **Camera Path** opens on the photo's own view. `fov_deg`, `distance`, `elevation_deg` and `start_azimuth_deg` are then not used, `arc` and `hero_reveal` move away from the photo, and `reverse` ends on it.
+
+| Setting | Default | Description |
+|---|---:|---|
+| `ground` | auto | Reads the camera's tilt from the ground. `manual` uses `pitch_deg` |
+| `clear_radius` | 1.8 | Space kept free for the camera, in photo-camera distances. Nearer objects move out to its edge |
+| `dome_radius` | 8 | Distance of the sky and horizon. Smaller gives more parallax |
+
+Surfaces the photo's camera could not see are stretched, which shows most on long sweeps. The building casts no shadow on this ground. A light video-to-video pass over the finished clip could add contact shadows and haze; the workflows do not include one.
+
+MoGe's model weights are licensed for non-commercial use (CC BY-NC-SA 4.0). Check this before using the results in paid work.
+
+### Camera moves to music
+
+```text
+Load Audio ─┬─► Rhythm Feature Extractor ─► feature ─┐
+            │   Camera Path ────────► camera_path ───┴─► Audio Camera Motion ─► camera_path on the viewer and the video
+            └─► audio on 3D Video Render
+```
+
+The extractor comes from the [RyanOnTheInside](https://github.com/ryanontheinside/ComfyUI_RyanOnTheInside) node pack. Any of its `FEATURE` outputs works, including MIDI and pitch; `beat_locations` suits most music. Leave `frame_count` at 0 so it covers the whole track.
+
+| Setting | Default | Description |
+|---|---:|---|
+| `push_in` | 0.06 | How far each beat moves the camera in. 0 turns it off |
+| `speed` | 1.0 | Extra speed on the beats. The route and the length stay the same. 0 turns it off |
+| `release` | 0.2 | Seconds each beat takes to fade |
+
+The first frame is never changed, and looping orbits still loop. To loop the music too, set `seconds` to a whole number of bars: bars × 240 / BPM. The viewer previews the motion without sound.
+
 ### Glow and bloom
 
 Image-to-3D models paint neon and lit windows as plain colour, so they go dark with the rest of the scene. **Emissive Texture** picks the bright, saturated areas of the texture and makes them shine. Place it right after ComfyUI's **Apply Texture to Mesh**, and preview `emissive_map` to see what will glow.
@@ -450,6 +501,8 @@ Then set `bloom` on the video node to add a halo; start at 0.5. Bloom affects ev
 |---|---:|---|
 | `background` | `studio_light` | `studio_light`, `studio_dark` or `white` |
 | `panorama` | – | Optional 2:1 image that replaces the background and lights the model |
+| `background_3d` | – | Optional ground and surroundings from **Scene Background**, shown in place of the flat sky. Turn `plinth` off, and keep `panorama` connected for the light |
+| `audio` | – | Optional soundtrack. Starts with the video and is cut to its length |
 | `plinth` | on | Round display base. Turn it off for `flythrough` |
 | `shadows` | on | Sun shadows |
 | `sun_intensity` | 2.0 | Sun brightness |
@@ -463,7 +516,7 @@ Then set `bloom` on the video node to add a halo; start at 0.5. Bloom affects ev
 | `free_vram_first` | on | Unloads diffusion models before rendering |
 | `filename_prefix` | `ArchForge/presentation` | Location and name inside ComfyUI's output folder |
 
-The node outputs `video`, `poster` (the first frame as an image) and `video_path`. Files are H.264 MP4 without audio. ComfyUI's **Cancel** button stops a render and removes the unfinished file.
+The node outputs `video`, `poster` (the first frame as an image) and `video_path`. Files are H.264 MP4, with sound when `audio` is connected. ComfyUI's **Cancel** button stops a render and removes the unfinished file.
 
 ### Low VRAM by design
 
@@ -513,20 +566,20 @@ Each of these goes from a text prompt to a finished video with the Arch Forge no
 |---|---|---|---|
 | `3D-MOSS-hillside-megastructure.json` | `3D-hillside-megastructure.json` | Monumental terraced city at dusk | 10 s reveal from above, 1920×1080 |
 | `3D-MOSS-cyberpunk-street.json` | `3D-cyberpunk-street.json` | Rainy neon street block at night | 8 s arc, vertical 1080×1920 |
-| `3D-MOSS-metaverse-plaza.json` | `3D-metaverse-plaza.json` | Bright low-poly landmark, inspired by social worlds such as Decentraland | 8 s looping orbit, 1920×1080 |
+| `3D-MOSS-metaverse-plaza.json` | `3D-metaverse-plaza.json` | Bright low-poly landmark, inspired by social worlds such as Decentraland | 13.7 s looping orbit to music, 1920×1080 |
 
 ```text
 1. Concept image ─► Arch Forge ─► 3. Image to 3D (Pixal3D) ─► 4. 3D Viewer + 3D Video Render
 2. 360° panorama ─► Photo to 360° Panorama ─► inpaint ─► Circular VAE Decode ─► Seam Fix ─► Slicer ─► 3D Viewer
-                                    ▲                                         └─► sky and light for group 4
-   subject mask from group 3 (Remove Background) removes the building from the background
+                                    ▲                                         └─► ground, surroundings and light for group 4
+   camera and subject mask from group 3 (MoGe and Remove Background on the full picture)
 ```
 
 They need a current ComfyUI with its built-in Pixal3D nodes, both [node packs](#2-install-the-node-packs-it-uses) and extra models. The **Read me first** note inside each workflow lists the models with download links. To start from your own sketch, connect a **Load Image** node to `input_image` in place of the generated concept.
 
 The MOSS versions make the 360° world with [MOSS-Image 360](https://huggingface.co/jimmycarter/moss-image-360), a 10 GB model. After downloading it, rename it to `moss_image_360.safetensors` and put it in `diffusion_models`.
 
-The pictures are prompted to look down about 20°, and Pixal3D builds the model as seen from that camera, so it would lean. ComfyUI's **Rotate Mesh** levels it, and `pitch_deg` on the photo node uses the same angle. If your picture has a different angle, change both. The building and background line up best at `start_azimuth_deg` 0 and drift apart as the camera moves away.
+MoGe reads the camera from the finished picture, so the panorama, the 3D model and the video share one camera, and the video opens on the picture's own view. See [A background with depth](#a-background-with-depth).
 
 The plaza model is reduced to 40,000 triangles, Decentraland's limit for four parcels. Check scale, materials and file size yourself before publishing a scene. Arch Forge is not affiliated with Decentraland.
 
@@ -610,7 +663,8 @@ Impact Pack took 3.73× as long at 2× and 34.18× as long at 4×. Its final 4×
 | Speckles in the shadows | Raise or turn the sun, or turn off `shadows` |
 | The video is too bright or flat | Lower `environment_intensity`, then adjust `sun_intensity` |
 | The camera hits a disc in a flythrough | Turn off `plinth` |
-| The building leans | Adjust `angle_x` on **Rotate Mesh**. 0 keeps the model as Pixal3D made it |
+| The building leans or the ground is tilted | Set `ground` to `manual` on **Photo Scene** and enter the photo's angle in `pitch_deg` |
+| Things in the background stretch | Shorten the sweep, raise `clear_radius`, or disconnect `panorama_geometry` from **Scene Background** |
 | Too much of the model glows | Raise `brightness_threshold` on **Emissive Texture**, or set `colours` to `warm` |
 | The render fails | The node's error includes the renderer's log. Please add it to your [issue](https://github.com/jilt/ArchForge/issues) |
 
@@ -625,8 +679,10 @@ ArchForge/
 ├── equirect_seam_fix.py    # circular VAE decode and seam fix
 ├── equirect_slicer.py      # panorama slicer
 ├── equirect_photo.py       # photo onto the front of a panorama
+├── photo_scene.py          # photo camera, building placement and background geometry
 ├── viewer_3d.py            # 3D viewer node
 ├── camera_path.py          # camera moves shared by viewer and video
+├── camera_audio.py         # camera motion from music
 ├── model_source.py         # GLB and File3D input handling
 ├── video_render_3d.py      # GLB → MP4 node
 ├── emissive_texture.py     # glow texture for meshes
@@ -650,6 +706,8 @@ Bug reports and ideas are welcome in [Issues](https://github.com/jilt/ArchForge/
 - Added **Arch Forge Camera Path** and **Arch Forge 3D Video Render** for low VRAM GLB → MP4 presentations.
 - The 3D viewer accepts ComfyUI File3D models, plays camera paths and GLB animations, and can show a panorama behind a model.
 - Added **Arch Forge Photo to 360° Panorama**, which builds the 360° background around a photo.
+- Added **Arch Forge Photo Scene**, **Place Building** and **Scene Background**: MoGe on the full photo sets the camera, the building's size and distance, and a background with parallax.
+- Added **Arch Forge Audio Camera Motion**, and an `audio` input on 3D Video Render.
 - Added **Arch Forge Emissive Texture**, with bloom in the video and the 3D viewer.
 - Workflows saved with the first versions of Arch Forge load with their values in the right fields again.
 - Rewrote the README, including documentation for the 360° nodes.
