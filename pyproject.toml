@@ -11,7 +11,7 @@ Repository = "https://github.com/jilt/ArchForge"
 [tool.comfy]
 PublisherId = "jilt"
 DisplayName = "Arch Forge"
-Icon = "https://www.jeeltcraft.com/favicon.png"
+Icon = "https://raw.githubusercontent.com/jilt/jeeltcraft/refs/heads/main/public/favicon.png"
 Categories = ["image", "controlnet", "upscale"]
 
 [project.scripts]
