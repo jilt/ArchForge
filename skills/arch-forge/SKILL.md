@@ -29,8 +29,10 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 | `ArchForgeCircularVAEDecode` | Arch Forge Circular VAE Decode (360°) | `ArchForge/360` | Decodes 2:1 equirectangular latents with horizontal circular wrap padding to eliminate VAE border seams. |
 | `ArchForgeEquirectSeamFix` | Arch Forge Equirectangular Seam Fix (360°) | `ArchForge/360` | Fixes or prepares the horizontal wrap seam (`feather_blend`, `roll_50_for_inpaint` + `seam_mask`, `unroll_50`). |
 | `ArchForgeEquirectSlicer` | Arch Forge Equirectangular Slicer (360°) | `ArchForge/360` | Slices a 2:1 equirectangular panorama into distortion-free perspective views (`cubemap_6`, `ring_4`, `ring_6`, `ring_8`) + `camera_json`. |
+| `ArchForgePhotoToEquirect` | Arch Forge Photo to 360° Panorama | `ArchForge/360` | Places a photo on the front of a 2:1 panorama (`fov_deg`, `yaw_deg`, `pitch_deg`) and outputs an `inpaint_mask` for the rest and for `subject_mask`. |
 | `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes (`glb_path` or `model_3d`). Plays `camera_path` and GLB animations. |
 | `ArchForgeCameraPath` | Arch Forge Camera Path (3D) | `ArchForge/3D` | Bakes a camera move (`orbit`, `arc`, `dolly_in`, `crane_up`, `hero_reveal`, `flythrough`), resolution and fps into `camera_path` for the viewer and the video renderer. |
+| `ArchForgeEmissiveTexture` | Arch Forge Emissive Texture (Glow) | `ArchForge/3D` | Adds an emissive map to a textured `MESH` from its bright, saturated colours. Place after `ApplyTextureToMesh`. Pair with `bloom` on the video renderer. |
 | `ArchForge3DVideoRender` | Arch Forge 3D Video Render (GLB → MP4) | `ArchForge/3D` | Renders a GLB along `camera_path` to H.264 MP4 in a separate low VRAM process. Its packages are in `requirements.txt` (Python 3.11+). |
 
 ## Required Dependencies

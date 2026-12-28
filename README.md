@@ -39,8 +39,10 @@ Arch Forge is a suite of ComfyUI nodes that run on your own GPU. Give it a drawi
 | **Arch Forge Circular VAE Decode (360°)** | `ArchForge/360` | Decodes a panorama latent without a seam at the left and right edges |
 | **Arch Forge Equirectangular Seam Fix (360°)** | `ArchForge/360` | Blends the panorama seam, or prepares it for inpainting |
 | **Arch Forge Equirectangular Slicer (360°)** | `ArchForge/360` | Cuts a panorama into flat perspective views |
+| **Arch Forge Photo to 360° Panorama** | `ArchForge/360` | Places a photo on the front of a 2:1 panorama and marks the area to repaint for inpainting |
 | **Arch Forge 3D Viewer (360° / GLB)** | `ArchForge/360` | Interactive Three.js viewport for panoramas and GLB models |
 | **Arch Forge Camera Path (3D)** | `ArchForge/3D` | Designs one camera move for both the viewer and the video |
+| **Arch Forge Emissive Texture (Glow)** | `ArchForge/3D` | Makes neon and lit windows on a textured mesh glow |
 | **Arch Forge 3D Video Render (GLB → MP4)** | `ArchForge/3D` | Renders a GLB along the camera path to an H.264 video |
 
 Each part works on its own. Together they cover a full presentation:
@@ -356,12 +358,15 @@ Panorama latent ─► Circular VAE Decode ─► Seam Fix ─► Slicer ─► 
                                                       (views + camera_json)
 ```
 
+To build a panorama around a photo, use **Photo to 360° Panorama**. It keeps the photo's surroundings on the front and marks everything else for repainting: the rest of the panorama, plus the subject if you connect its mask to `subject_mask`. Use a photo with a real setting, because a plain studio background would be kept too. Encode the output with VAE Encode, connect the mask to Set Latent Noise Mask, and sample at denoise 1.0. The complete style workflows do this for their 360° step.
+
 To view a panorama without slicing it, connect it to `equirect_image` on the viewer.
 
 | Node | Main settings |
 |---|---|
 | **Circular VAE Decode** | `pad_latent_cols` (16): how far the image wraps around while decoding. Use it in place of **VAE Decode** |
 | **Seam Fix** | `mode` and `seam_width_px` (32) |
+| **Photo to 360° Panorama** | `fov_deg` (60) and `pitch_deg` (0) describe the photo's camera; -20 means it looks down 20°. `mask_grow_px` (24) sets how far the repainting reaches into the kept photo |
 | **Slicer** | `preset`, `face_size` (1024), `fov_deg` (90), `pitch_deg` (0), `yaw_offset_deg` (0) |
 
 **Seam Fix modes**
@@ -390,7 +395,7 @@ An interactive viewport inside the node. Drag to look around, scroll to zoom, an
 
 Every input is optional. A model is shown first, then slices, then the panorama. `model_3d` takes priority over `glb_path`. The first animation stored in the GLB plays automatically.
 
-With a camera path connected, **Free look** stops the move so you can inspect the model, and **Play path** starts it again.
+With a camera path connected, **Free look** stops the move so you can inspect the model, and **Play path** starts it again. Models with an emissive texture also get a **Glow** button, which turns the halo on and off.
 
 ## 3D presentation video
 
@@ -425,6 +430,20 @@ Camera Path ────┴─► camera_path on both
 | `look_at_height` | 0 | From -1 to 1. 0 is the model's centre. For `flythrough`, the camera height |
 | `reverse` | off | Plays the move backwards |
 
+### Glow and bloom
+
+Image-to-3D models paint neon and lit windows as plain colour, so they go dark with the rest of the scene. **Emissive Texture** picks the bright, saturated areas of the texture and makes them shine. Place it right after ComfyUI's **Apply Texture to Mesh**, and preview `emissive_map` to see what will glow.
+
+| Setting | Default | Description |
+|---|---:|---|
+| `strength` | 3.0 | Brightness of the glow. Bloom needs more than 1 |
+| `brightness_threshold` | 0.55 | Raise it if surfaces glow that should not |
+| `saturation_threshold` | 0.4 | Keeps white and grey surfaces from glowing |
+| `softness` | 0.1 | How gradually the glow starts |
+| `colours` | `all` | `warm` limits it to red to yellow, such as lit windows |
+
+Then set `bloom` on the video node to add a halo; start at 0.5. Bloom affects everything brighter than white, including strong sunlight on pale walls. Glowing areas do not light the surfaces around them. The glow is stored in the GLB, so other glTF viewers can show it too.
+
 ### Render settings
 
 | Setting | Default | Description |
@@ -439,6 +458,7 @@ Camera Path ────┴─► camera_path on both
 | `supersample` | 2 | 2 gives cleaner edges; 1 uses much less VRAM |
 | `max_texture_size` | 2048 | Larger model textures are scaled down |
 | `quality` | `presentation` | `presentation`, `web` or `draft`, from largest to smallest file |
+| `bloom` | 0 | Halo around very bright areas. 0 turns it off |
 | `play_model_animation` | on | Plays the first animation stored in the GLB |
 | `free_vram_first` | on | Unloads diffusion models before rendering |
 | `filename_prefix` | `ArchForge/presentation` | Location and name inside ComfyUI's output folder |
@@ -460,7 +480,7 @@ The largest cost is usually the render buffers. These are **calculated estimates
 | 2560×1440 | ~120 MB | ~470 MB |
 | 3840×2160 | ~265 MB | ~1.1 GB |
 
-Add about 22 MB for each 2048 px texture, or 6 MB at 1024 px, plus the model's geometry and the graphics driver's own use. The ComfyUI console prints an estimate for every render.
+Bloom adds about a third to these figures. Add about 22 MB for each 2048 px texture, including an emissive one, or 6 MB at 1024 px, plus the model's geometry and the graphics driver's own use. The ComfyUI console prints an estimate for every render.
 
 If memory is tight, set `supersample` to 1 first, then `max_texture_size` to 1024.
 
@@ -487,7 +507,7 @@ Drag a file from [`examples/`](examples) into ComfyUI, then select your own mode
 The two SDXL examples also use the Comfyroll node pack (nodes starting with `CR`). 
 ### Complete style workflows
 
-Each of these uses every Arch Forge node, from a text prompt to a finished video. They create their own concept image, so you do not need an input file.
+Each of these goes from a text prompt to a finished video with the Arch Forge nodes. The hillside and cyberpunk versions also use glow and bloom. They create their own concept image, so you do not need an input file.
 
 | MOSS | SDXL | Style | Video |
 |---|---|---|---|
@@ -497,13 +517,16 @@ Each of these uses every Arch Forge node, from a text prompt to a finished video
 
 ```text
 1. Concept image ─► Arch Forge ─► 3. Image to 3D (Pixal3D) ─► 4. 3D Viewer + 3D Video Render
-2. 360° panorama ─► Circular VAE Decode ─► Seam Fix ─► Slicer ─► 3D Viewer
-                                              └─► sky and light for group 4
+2. 360° panorama ─► Photo to 360° Panorama ─► inpaint ─► Circular VAE Decode ─► Seam Fix ─► Slicer ─► 3D Viewer
+                                    ▲                                         └─► sky and light for group 4
+   subject mask from group 3 (Remove Background) removes the building from the background
 ```
 
 They need a current ComfyUI with its built-in Pixal3D nodes, both [node packs](#2-install-the-node-packs-it-uses) and extra models. The **Read me first** note inside each workflow lists the models with download links. To start from your own sketch, connect a **Load Image** node to `input_image` in place of the generated concept.
 
 The MOSS versions make the 360° world with [MOSS-Image 360](https://huggingface.co/jimmycarter/moss-image-360), a 10 GB model. After downloading it, rename it to `moss_image_360.safetensors` and put it in `diffusion_models`.
+
+The pictures are prompted to look down about 20°, and Pixal3D builds the model as seen from that camera, so it would lean. ComfyUI's **Rotate Mesh** levels it, and `pitch_deg` on the photo node uses the same angle. If your picture has a different angle, change both. The building and background line up best at `start_azimuth_deg` 0 and drift apart as the camera moves away.
 
 The plaza model is reduced to 40,000 triangles, Decentraland's limit for four parcels. Check scale, materials and file size yourself before publishing a scene. Arch Forge is not affiliated with Decentraland.
 
@@ -587,6 +610,8 @@ Impact Pack took 3.73× as long at 2× and 34.18× as long at 4×. Its final 4×
 | Speckles in the shadows | Raise or turn the sun, or turn off `shadows` |
 | The video is too bright or flat | Lower `environment_intensity`, then adjust `sun_intensity` |
 | The camera hits a disc in a flythrough | Turn off `plinth` |
+| The building leans | Adjust `angle_x` on **Rotate Mesh**. 0 keeps the model as Pixal3D made it |
+| Too much of the model glows | Raise `brightness_threshold` on **Emissive Texture**, or set `colours` to `warm` |
 | The render fails | The node's error includes the renderer's log. Please add it to your [issue](https://github.com/jilt/ArchForge/issues) |
 
 ## Project structure
@@ -599,10 +624,12 @@ ArchForge/
 ├── perspective/            # line detection, vanishing point, correction, crop
 ├── equirect_seam_fix.py    # circular VAE decode and seam fix
 ├── equirect_slicer.py      # panorama slicer
+├── equirect_photo.py       # photo onto the front of a panorama
 ├── viewer_3d.py            # 3D viewer node
 ├── camera_path.py          # camera moves shared by viewer and video
 ├── model_source.py         # GLB and File3D input handling
 ├── video_render_3d.py      # GLB → MP4 node
+├── emissive_texture.py     # glow texture for meshes
 ├── render_worker.py        # renderer, runs as a separate process
 ├── web/                    # grouped panel and Three.js viewer
 ├── examples/               # workflows and pictures
@@ -622,8 +649,11 @@ Bug reports and ideas are welcome in [Issues](https://github.com/jilt/ArchForge/
 ### v1.2.0
 - Added **Arch Forge Camera Path** and **Arch Forge 3D Video Render** for low VRAM GLB → MP4 presentations.
 - The 3D viewer accepts ComfyUI File3D models, plays camera paths and GLB animations, and can show a panorama behind a model.
+- Added **Arch Forge Photo to 360° Panorama**, which builds the 360° background around a photo.
+- Added **Arch Forge Emissive Texture**, with bloom in the video and the 3D viewer.
+- Workflows saved with the first versions of Arch Forge load with their values in the right fields again.
 - Rewrote the README, including documentation for the 360° nodes.
-- Added three complete style workflows that use every node in the suite, each in a MOSS and an SDXL version.
+- Added three complete style workflows, each in a MOSS and an SDXL version.
 
 ### v1.1.1
 - Added built-in **PULSE / LocalSR** upscaler support.

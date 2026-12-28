@@ -4,6 +4,22 @@ const THREE_URL = "https://esm.sh/three@0.170.0";
 const ORBIT_URL = "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
 const GLTF_URL = "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js";
 
+const JSM_URL = "https://esm.sh/three@0.170.0/examples/jsm/postprocessing/";
+
+let bloomLibsPromise = null;
+function loadBloomLibs() {
+    if (!bloomLibsPromise) {
+        bloomLibsPromise = Promise.all(
+            ["EffectComposer", "RenderPass", "UnrealBloomPass", "OutputPass"].map((name) =>
+                import(`${JSM_URL}${name}.js`).then((mod) => mod[name])
+            )
+        );
+        // Let a later model try again after a network error.
+        bloomLibsPromise.catch(() => (bloomLibsPromise = null));
+    }
+    return bloomLibsPromise;
+}
+
 let threeLibsPromise = null;
 function loadThreeLibs() {
     if (!threeLibsPromise) {
@@ -47,8 +63,53 @@ function createViewerWidget(node) {
     playBtn.style.display = "none";
     container.appendChild(playBtn);
 
+    // Shown only for models with an emissive texture. The video's halo is set by "bloom" on the render node.
+    const glowBtn = document.createElement("button");
+    glowBtn.style.cssText = resetBtn.style.cssText;
+    glowBtn.style.top = "32px";
+    glowBtn.style.display = "none";
+    container.appendChild(glowBtn);
+
     let state = null;
     let loadId = 0;
+
+    function setGlow(s, on) {
+        s.glow = on;
+        glowBtn.textContent = on ? "Glow on" : "Glow off";
+    }
+
+    glowBtn.onclick = () => {
+        if (state?.composer) setGlow(state, !state.glow);
+    };
+
+    async function enableGlow(s, thisLoad) {
+        try {
+            const [EffectComposer, RenderPass, UnrealBloomPass, OutputPass] = await loadBloomLibs();
+            if (thisLoad !== loadId) return;
+            if (!s.composer) {
+                const { THREE, renderer, scene, camera } = s;
+                const size = renderer.getSize(new THREE.Vector2());
+                const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+                const composer = new EffectComposer(renderer, target);
+                const bloom = new UnrealBloomPass(size, 0.2, 0.5, 1.0);
+                // Measure the brightest channel, as the MP4 renderer does. Luminance would skip blue and magenta neon.
+                bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace(
+                    "luminance( texel.xyz )",
+                    "max( texel.r, max( texel.g, texel.b ) )"
+                );
+                composer.addPass(new RenderPass(scene, camera));
+                composer.addPass(bloom);
+                composer.addPass(new OutputPass());
+                composer.setSize(size.x, size.y);
+                s.composer = composer;
+            }
+            glowBtn.style.display = "";
+            setGlow(s, true);
+        } catch (err) {
+            // The model still shows its emissive texture, only without the halo.
+            console.warn("[Arch Forge] Glow preview unavailable:", err);
+        }
+    }
 
     function setPlaying(s, playing) {
         s.playing = playing;
@@ -123,6 +184,7 @@ function createViewerWidget(node) {
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
+            state?.composer?.setSize(w, h);
         });
         ro.observe(container);
 
@@ -139,7 +201,8 @@ function createViewerWidget(node) {
                 controls.update();
             }
             if (state?.sky) state.sky.position.copy(camera.position);
-            renderer.render(scene, camera);
+            if (state?.glow && state.composer) state.composer.render();
+            else renderer.render(scene, camera);
         }
         animate();
 
@@ -158,8 +221,11 @@ function createViewerWidget(node) {
         state = {
             THREE,
             GLTFLoader,
+            renderer,
             scene,
             camera,
+            composer: null,
+            glow: false,
             controls,
             contentGroup,
             mode: "empty",
@@ -172,6 +238,8 @@ function createViewerWidget(node) {
             dispose: () => {
                 cancelAnimationFrame(rafId);
                 ro.disconnect();
+                state?.composer?.passes.forEach((pass) => pass.dispose?.());
+                state?.composer?.dispose();
                 renderer.dispose();
             },
         };
@@ -184,7 +252,9 @@ function createViewerWidget(node) {
         s.sky = null;
         s.path = null;
         setPlaying(s, false);
+        setGlow(s, false);
         playBtn.style.display = "none";
+        glowBtn.style.display = "none";
         while (s.contentGroup.children.length > 0) {
             const obj = s.contentGroup.children[s.contentGroup.children.length - 1];
             s.contentGroup.remove(obj);
@@ -194,6 +264,7 @@ function createViewerWidget(node) {
                     const mats = Array.isArray(child.material) ? child.material : [child.material];
                     mats.forEach((m) => {
                         m.map?.dispose?.();
+                        m.emissiveMap?.dispose?.();
                         m.dispose?.();
                     });
                 }
@@ -238,6 +309,12 @@ function createViewerWidget(node) {
                         root.position.sub(center).multiplyScalar(scale);
                         root.scale.setScalar(scale);
                         s.contentGroup.add(root);
+                        let glows = false;
+                        root.traverse((child) => {
+                            const mats = Array.isArray(child.material) ? child.material : [child.material];
+                            if (mats.some((m) => m?.emissiveMap)) glows = true;
+                        });
+                        if (glows) enableGlow(s, thisLoad);
                         s.camera.position.set(0, 1.0, 2.8);
                         s.controls.target.set(0, 0, 0);
                         s.controls.update();

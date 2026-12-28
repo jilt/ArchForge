@@ -1,8 +1,8 @@
 {
  "id": "4dbf216e-871d-5bef-bc00-cb448941d488",
  "revision": 0,
- "last_node_id": 430,
- "last_link_id": 103,
+ "last_node_id": 433,
+ "last_link_id": 111,
  "nodes": [
   {
    "id": 401,
@@ -95,7 +95,8 @@
      "type": "VAE",
      "links": [
       8,
-      21
+      21,
+      26
      ]
     }
    ],
@@ -141,7 +142,7 @@
     "Node name for S&R": "CLIPTextEncode"
    },
    "widgets_values": [
-    "Complete freestanding low-poly landmark building for a virtual world plaza seen from a raised three-quarter view, the whole object visible and centred with empty margin on every side, on a plain light grey background, soft even light. Chunky simple shapes, clear edges, large flat colour surfaces in white, turquoise and coral with one yellow accent, wide steps, big arches, a flat roof terrace with a few rounded trees, square base, stylized game asset, clean midday light"
+    "Complete freestanding low-poly landmark building for a virtual world plaza standing alone in the middle of a wide empty paved plaza under a clear blue sky, with only small distant buildings far behind it, the whole object visible and centred with clear open space around it, seen from a raised three-quarter view with the camera looking down about 20 degrees, the level horizon near the top of the image, soft even light. Chunky simple shapes, clear edges, large flat colour surfaces in white, turquoise and coral with one yellow accent, wide steps, big arches, a flat roof terrace with a few rounded trees, square base, stylized game asset, clean midday light"
    ],
    "title": "Concept: positive"
   },
@@ -1017,8 +1018,9 @@
      "type": "IMAGE",
      "links": [
       11,
-      53,
-      77
+      20,
+      58,
+      82
      ]
     }
    ],
@@ -1042,7 +1044,7 @@
     "None",
     1.0,
     1.0,
-    "Soft midday light falls on a bright, friendly low-poly landmark building for a virtual world. Stylized 3D render from a raised three-quarter view, preserving the original layout, silhouette, proportions and camera position. Clean flat colour surfaces in white, turquoise and coral with one yellow accent, crisp edges, simple smooth materials, soft shadows, on a plain light grey background.",
+    "Soft midday light falls on a bright, friendly low-poly landmark building for a virtual world. Stylized 3D render from a raised three-quarter view, preserving the original layout, silhouette, proportions and camera position. Clean flat colour surfaces in white, turquoise and coral with one yellow accent, crisp edges, simple smooth materials, soft shadows, standing alone in the middle of a wide empty paved plaza under a clear blue sky, with only small distant buildings far behind it.",
     "photorealistic, dirt, rust, grunge, film grain, tiny details, noisy texture, dark, night, nsfw, worst quality, watermark, jpeg artifact, cropped, cut off, multiple separate objects, busy background, people close-up, warped architecture, melted structures, broken perspective, text, logo, blurry",
     "controlnet-canny-sdxl.safetensors",
     0.6,
@@ -1131,7 +1133,7 @@
     "Node name for S&R": "SaveImage"
    },
    "widgets_values": [
-    "ArchForge/MOSS-metaverse-plaza/image"
+    "ArchForge/image"
    ],
    "title": "Finished image (after)"
   },
@@ -1249,41 +1251,7 @@
    "title": "MOSS guidance (layer 22)"
   },
   {
-   "id": 415,
-   "type": "EmptyFlux2LatentImage",
-   "pos": [
-    0,
-    1290
-   ],
-   "size": [
-    380,
-    120
-   ],
-   "flags": {},
-   "order": 14,
-   "mode": 0,
-   "inputs": [],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      19
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "EmptyFlux2LatentImage"
-   },
-   "widgets_values": [
-    2048,
-    1024,
-    1
-   ],
-   "title": "Panorama size (2:1)"
-  },
-  {
-   "id": 416,
+   "id": 418,
    "type": "CLIPTextEncode",
    "pos": [
     420,
@@ -1294,7 +1262,7 @@
     200
    ],
    "flags": {},
-   "order": 15,
+   "order": 14,
    "mode": 0,
    "inputs": [
     {
@@ -1321,7 +1289,7 @@
    "title": "Panorama: positive"
   },
   {
-   "id": 417,
+   "id": 419,
    "type": "CLIPTextEncode",
    "pos": [
     420,
@@ -1332,7 +1300,7 @@
     200
    ],
    "flags": {},
-   "order": 16,
+   "order": 15,
    "mode": 0,
    "inputs": [
     {
@@ -1359,108 +1327,7 @@
    "title": "Panorama: negative"
   },
   {
-   "id": 418,
-   "type": "KSampler",
-   "pos": [
-    880,
-    820
-   ],
-   "size": [
-    300,
-    270
-   ],
-   "flags": {},
-   "order": 17,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "model",
-     "type": "MODEL",
-     "link": 16
-    },
-    {
-     "name": "positive",
-     "type": "CONDITIONING",
-     "link": 17
-    },
-    {
-     "name": "negative",
-     "type": "CONDITIONING",
-     "link": 18
-    },
-    {
-     "name": "latent_image",
-     "type": "LATENT",
-     "link": 19
-    }
-   ],
-   "outputs": [
-    {
-     "name": "LATENT",
-     "type": "LATENT",
-     "links": [
-      20
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "KSampler"
-   },
-   "widgets_values": [
-    3305,
-    "fixed",
-    40,
-    3.0,
-    "euler",
-    "simple",
-    1
-   ],
-   "title": "Generate panorama"
-  },
-  {
-   "id": 419,
-   "type": "ArchForgeCircularVAEDecode",
-   "pos": [
-    880,
-    1140
-   ],
-   "size": [
-    300,
-    90
-   ],
-   "flags": {},
-   "order": 18,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "samples",
-     "type": "LATENT",
-     "link": 20
-    },
-    {
-     "name": "vae",
-     "type": "VAE",
-     "link": 21
-    }
-   ],
-   "outputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "links": [
-      23
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ArchForgeCircularVAEDecode"
-   },
-   "widgets_values": [
-    16
-   ]
-  },
-  {
-   "id": 420,
+   "id": 422,
    "type": "UpscaleModelLoader",
    "pos": [
     1220,
@@ -1471,7 +1338,7 @@
     70
    ],
    "flags": {},
-   "order": 19,
+   "order": 16,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1479,7 +1346,7 @@
      "name": "UPSCALE_MODEL",
      "type": "UPSCALE_MODEL",
      "links": [
-      22
+      27
      ]
     }
    ],
@@ -1491,200 +1358,18 @@
    ]
   },
   {
-   "id": 421,
-   "type": "ImageUpscaleWithModel",
-   "pos": [
-    1220,
-    940
-   ],
-   "size": [
-    340,
-    60
-   ],
-   "flags": {},
-   "order": 20,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "upscale_model",
-     "type": "UPSCALE_MODEL",
-     "link": 22
-    },
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 23
-    }
-   ],
-   "outputs": [
-    {
-     "name": "IMAGE",
-     "type": "IMAGE",
-     "links": [
-      24
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ImageUpscaleWithModel"
-   }
-  },
-  {
-   "id": 422,
-   "type": "ArchForgeEquirectSeamFix",
-   "pos": [
-    1220,
-    1050
-   ],
-   "size": [
-    340,
-    110
-   ],
-   "flags": {},
-   "order": 21,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 24
-    }
-   ],
-   "outputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "links": [
-      25,
-      98,
-      102
-     ]
-    },
-    {
-     "name": "seam_mask",
-     "type": "MASK",
-     "links": []
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ArchForgeEquirectSeamFix"
-   },
-   "widgets_values": [
-    "feather_blend",
-    64
-   ]
-  },
-  {
-   "id": 423,
-   "type": "ArchForgeEquirectSlicer",
-   "pos": [
-    1600,
-    820
-   ],
-   "size": [
-    340,
-    190
-   ],
-   "flags": {},
-   "order": 22,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "image",
-     "type": "IMAGE",
-     "link": 25
-    }
-   ],
-   "outputs": [
-    {
-     "name": "views",
-     "type": "IMAGE",
-     "links": [
-      26
-     ]
-    },
-    {
-     "name": "camera_json",
-     "type": "STRING",
-     "links": [
-      27
-     ]
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "ArchForgeEquirectSlicer"
-   },
-   "widgets_values": [
-    "ring_8",
-    768,
-    60,
-    0,
-    0
-   ]
-  },
-  {
-   "id": 424,
-   "type": "ArchForge3DViewer",
-   "pos": [
-    1980,
-    820
-   ],
-   "size": [
-    540,
-    460
-   ],
-   "flags": {},
-   "order": 23,
-   "mode": 0,
-   "inputs": [
-    {
-     "name": "views",
-     "type": "IMAGE",
-     "link": 26
-    },
-    {
-     "name": "camera_json",
-     "type": "STRING",
-     "link": 27
-    },
-    {
-     "name": "equirect_image",
-     "type": "IMAGE",
-     "link": null
-    },
-    {
-     "name": "model_3d",
-     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
-     "link": null
-    },
-    {
-     "name": "camera_path",
-     "type": "STRING",
-     "link": null
-    }
-   ],
-   "outputs": [],
-   "properties": {
-    "Node name for S&R": "ArchForge3DViewer"
-   },
-   "widgets_values": [
-    ""
-   ],
-   "title": "Look around the world (360° slices)"
-  },
-  {
    "id": 319,
    "type": "UNETLoader",
    "pos": [
     0,
-    1640
+    1800
    ],
    "size": [
     330,
     90
    ],
    "flags": {},
-   "order": 24,
+   "order": 17,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1692,9 +1377,9 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      90,
-      91,
-      92
+      95,
+      96,
+      97
      ]
     }
    ],
@@ -1726,20 +1411,20 @@
    "type": "CFGOverride",
    "pos": [
     0,
-    1790
+    1950
    ],
    "size": [
     260,
     120
    ],
    "flags": {},
-   "order": 25,
+   "order": 18,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 90
+     "link": 95
     }
    ],
    "outputs": [
@@ -1747,7 +1432,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      55
+      60
      ]
     }
    ],
@@ -1772,20 +1457,20 @@
    "type": "RescaleCFG",
    "pos": [
     0,
-    1970
+    2130
    ],
    "size": [
     250,
     70
    ],
    "flags": {},
-   "order": 26,
+   "order": 19,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 55
+     "link": 60
     }
    ],
    "outputs": [
@@ -1793,7 +1478,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      60
+      65
      ]
     }
    ],
@@ -1814,20 +1499,20 @@
    "type": "ModelSamplingSD3",
    "pos": [
     0,
-    2100
+    2260
    ],
    "size": [
     250,
     80
    ],
    "flags": {},
-   "order": 27,
+   "order": 20,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 60
+     "link": 65
     }
    ],
    "outputs": [
@@ -1835,7 +1520,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      58
+      63
      ]
     }
    ],
@@ -1856,20 +1541,20 @@
    "type": "CFGOverride",
    "pos": [
     370,
-    1640
+    1800
    ],
    "size": [
     270,
     150
    ],
    "flags": {},
-   "order": 28,
+   "order": 21,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 91
+     "link": 96
     }
    ],
    "outputs": [
@@ -1877,7 +1562,7 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      67
+      72
      ]
     }
    ],
@@ -1902,20 +1587,20 @@
    "type": "RescaleCFG",
    "pos": [
     370,
-    1850
+    2010
    ],
    "size": [
     270,
     70
    ],
    "flags": {},
-   "order": 29,
+   "order": 22,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 67
+     "link": 72
     }
    ],
    "outputs": [
@@ -1923,8 +1608,8 @@
      "name": "MODEL",
      "type": "MODEL",
      "links": [
-      59,
-      65
+      64,
+      70
      ]
     }
    ],
@@ -1945,14 +1630,14 @@
    "type": "VAELoader",
    "pos": [
     370,
-    1980
+    2140
    ],
    "size": [
     340,
     70
    ],
    "flags": {},
-   "order": 30,
+   "order": 23,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -1960,9 +1645,9 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      75,
-      78,
-      79
+      80,
+      83,
+      84
      ]
     }
    ],
@@ -1992,14 +1677,14 @@
    "type": "VAELoader",
    "pos": [
     370,
-    2110
+    2270
    ],
    "size": [
     360,
     70
    ],
    "flags": {},
-   "order": 31,
+   "order": 24,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2007,7 +1692,7 @@
      "name": "VAE",
      "type": "VAE",
      "links": [
-      48
+      53
      ]
     }
    ],
@@ -2037,14 +1722,14 @@
    "type": "CLIPVisionLoader",
    "pos": [
     770,
-    1640
+    1800
    ],
    "size": [
     320,
     80
    ],
    "flags": {},
-   "order": 32,
+   "order": 25,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2052,7 +1737,7 @@
      "name": "CLIP_VISION",
      "type": "CLIP_VISION",
      "links": [
-      71
+      76
      ]
     }
    ],
@@ -2082,14 +1767,14 @@
    "type": "LoadMoGeModel",
    "pos": [
     770,
-    1780
+    1940
    ],
    "size": [
     370,
     70
    ],
    "flags": {},
-   "order": 33,
+   "order": 26,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2097,7 +1782,7 @@
      "name": "MOGE_MODEL",
      "type": "MOGE_MODEL",
      "links": [
-      28
+      33
      ]
     }
    ],
@@ -2127,14 +1812,14 @@
    "type": "LoadBackgroundRemovalModel",
    "pos": [
     770,
-    1910
+    2070
    ],
    "size": [
     330,
     80
    ],
    "flags": {},
-   "order": 34,
+   "order": 27,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2142,7 +1827,7 @@
      "name": "bg_model",
      "type": "BACKGROUND_REMOVAL",
      "links": [
-      52
+      57
      ]
     }
    ],
@@ -2172,7 +1857,7 @@
    "type": "RemoveBackground",
    "pos": [
     770,
-    2050
+    2210
    ],
    "size": [
     230,
@@ -2181,18 +1866,18 @@
    "flags": {
     "collapsed": false
    },
-   "order": 35,
+   "order": 28,
    "mode": 0,
    "inputs": [
     {
      "name": "bg_removal_model",
      "type": "BACKGROUND_REMOVAL",
-     "link": 52
+     "link": 57
     },
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 53
+     "link": 58
     }
    ],
    "outputs": [
@@ -2200,7 +1885,8 @@
      "name": "mask",
      "type": "MASK",
      "links": [
-      80
+      85,
+      103
      ]
     }
    ],
@@ -2215,25 +1901,25 @@
    "type": "ImageCropToMask",
    "pos": [
     1180,
-    1640
+    1800
    ],
    "size": [
     290,
     210
    ],
    "flags": {},
-   "order": 36,
+   "order": 29,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 77
+     "link": 82
     },
     {
      "name": "masks",
      "type": "MASK",
-     "link": 80
+     "link": 85
     }
    ],
    "outputs": [
@@ -2241,9 +1927,9 @@
      "name": "images",
      "type": "IMAGE",
      "links": [
-      73,
-      74,
-      76
+      78,
+      79,
+      81
      ]
     }
    ],
@@ -2272,20 +1958,20 @@
    "type": "PreviewImage",
    "pos": [
     1180,
-    1910
+    2070
    ],
    "size": [
     290,
     300
    ],
    "flags": {},
-   "order": 37,
+   "order": 30,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 76
+     "link": 81
     }
    ],
    "outputs": [
@@ -2307,25 +1993,25 @@
    "type": "MoGeInference",
    "pos": [
     1510,
-    1640
+    1800
    ],
    "size": [
     270,
     200
    ],
    "flags": {},
-   "order": 38,
+   "order": 31,
    "mode": 0,
    "inputs": [
     {
      "name": "moge_model",
      "type": "MOGE_MODEL",
-     "link": 28
+     "link": 33
     },
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 73
+     "link": 78
     }
    ],
    "outputs": [
@@ -2333,7 +2019,7 @@
      "name": "moge_geometry",
      "type": "MOGE_GEOMETRY",
      "links": [
-      64
+      69
      ]
     }
    ],
@@ -2364,20 +2050,20 @@
    "type": "MoGeGeometryToFOV",
    "pos": [
     1510,
-    1900
+    2060
    ],
    "size": [
     300,
     110
    ],
    "flags": {},
-   "order": 39,
+   "order": 32,
    "mode": 0,
    "inputs": [
     {
      "name": "moge_geometry",
      "type": "MOGE_GEOMETRY",
-     "link": 64
+     "link": 69
     }
    ],
    "outputs": [
@@ -2385,7 +2071,7 @@
      "name": "fov",
      "type": "FLOAT",
      "links": [
-      72
+      77
      ]
     },
     {
@@ -2413,25 +2099,25 @@
    "type": "Pixal3DConditioning",
    "pos": [
     1510,
-    2070
+    2230
    ],
    "size": [
     230,
     90
    ],
    "flags": {},
-   "order": 40,
+   "order": 33,
    "mode": 0,
    "inputs": [
     {
      "name": "clip_vision_model",
      "type": "CLIP_VISION",
-     "link": 71
+     "link": 76
     },
     {
      "name": "image",
      "type": "IMAGE",
-     "link": 74
+     "link": 79
     },
     {
      "name": "camera_angle_x",
@@ -2439,7 +2125,7 @@
      "widget": {
       "name": "camera_angle_x"
      },
-     "link": 72
+     "link": 77
     }
    ],
    "outputs": [
@@ -2447,16 +2133,16 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      86,
-      87
+      91,
+      92
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      88,
-      89
+      93,
+      94
      ]
     }
    ],
@@ -2477,14 +2163,14 @@
    "type": "EmptyTrellis2LatentStructure",
    "pos": [
     1510,
-    2220
+    2380
    ],
    "size": [
     250,
     80
    ],
    "flags": {},
-   "order": 41,
+   "order": 34,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -2492,7 +2178,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      29
+      34
      ]
     }
    ],
@@ -2513,35 +2199,35 @@
    "type": "KSampler",
    "pos": [
     1850,
-    1640
+    1800
    ],
    "size": [
     250,
     270
    ],
    "flags": {},
-   "order": 42,
+   "order": 35,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 58
+     "link": 63
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 86
+     "link": 91
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 88
+     "link": 93
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 29
+     "link": 34
     }
    ],
    "outputs": [
@@ -2549,7 +2235,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      49
+      54
      ]
     }
    ],
@@ -2582,25 +2268,25 @@
    "type": "VaeDecodeStructureTrellis2",
    "pos": [
     1850,
-    1970
+    2130
    ],
    "size": [
     260,
     90
    ],
    "flags": {},
-   "order": 43,
+   "order": 36,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 49
+     "link": 54
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 75
+     "link": 80
     }
    ],
    "outputs": [
@@ -2608,7 +2294,7 @@
      "name": "voxel",
      "type": "VOXEL",
      "links": [
-      50
+      55
      ]
     }
    ],
@@ -2629,30 +2315,30 @@
    "type": "Trellis2ShapeStage",
    "pos": [
     1850,
-    2120
+    2280
    ],
    "size": [
     270,
     80
    ],
    "flags": {},
-   "order": 44,
+   "order": 37,
    "mode": 0,
    "inputs": [
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 87
+     "link": 92
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 89
+     "link": 94
     },
     {
      "name": "voxel",
      "type": "VOXEL",
-     "link": 50
+     "link": 55
     }
    ],
    "outputs": [
@@ -2660,23 +2346,23 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      30,
-      36
+      35,
+      41
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      31,
-      37
+      36,
+      42
      ]
     },
     {
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      32
+      37
      ]
     }
    ],
@@ -2691,35 +2377,35 @@
    "type": "KSampler",
    "pos": [
     2160,
-    1640
+    1800
    ],
    "size": [
     310,
     290
    ],
    "flags": {},
-   "order": 45,
+   "order": 38,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 59
+     "link": 64
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 30
+     "link": 35
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 31
+     "link": 36
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 32
+     "link": 37
     }
    ],
    "outputs": [
@@ -2727,7 +2413,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      38
+      43
      ]
     }
    ],
@@ -2760,35 +2446,35 @@
    "type": "Trellis2UpsampleStage",
    "pos": [
     2160,
-    1990
+    2150
    ],
    "size": [
     300,
     130
    ],
    "flags": {},
-   "order": 46,
+   "order": 39,
    "mode": 0,
    "inputs": [
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 36
+     "link": 41
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 37
+     "link": 42
     },
     {
      "name": "shape_latent",
      "type": "LATENT",
-     "link": 38
+     "link": 43
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 78
+     "link": 83
     }
    ],
    "outputs": [
@@ -2796,23 +2482,23 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      39,
-      42
+      44,
+      47
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      40,
-      43
+      45,
+      48
      ]
     },
     {
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      41
+      46
      ]
     }
    ],
@@ -2833,35 +2519,35 @@
    "type": "KSampler",
    "pos": [
     2510,
-    1640
+    1800
    ],
    "size": [
     290,
     290
    ],
    "flags": {},
-   "order": 47,
+   "order": 40,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 65
+     "link": 70
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 39
+     "link": 44
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 40
+     "link": 45
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 41
+     "link": 46
     }
    ],
    "outputs": [
@@ -2869,8 +2555,8 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      33,
-      44
+      38,
+      49
      ]
     }
    ],
@@ -2903,25 +2589,25 @@
    "type": "VaeDecodeShapeTrellis",
    "pos": [
     2510,
-    1990
+    2150
    ],
    "size": [
     270,
     80
    ],
    "flags": {},
-   "order": 48,
+   "order": 41,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 33
+     "link": 38
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 79
+     "link": 84
     }
    ],
    "outputs": [
@@ -2929,15 +2615,15 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      56,
-      68
+      61,
+      73
      ]
     },
     {
      "name": "shape_subdivides",
      "type": "SHAPE_SUBDIVIDES",
      "links": [
-      35
+      40
      ]
     }
    ],
@@ -2952,30 +2638,30 @@
    "type": "Trellis2TextureStage",
    "pos": [
     2840,
-    1640
+    1800
    ],
    "size": [
     230,
     100
    ],
    "flags": {},
-   "order": 49,
+   "order": 42,
    "mode": 0,
    "inputs": [
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 42
+     "link": 47
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 43
+     "link": 48
     },
     {
      "name": "shape_latent",
      "type": "LATENT",
-     "link": 44
+     "link": 49
     }
    ],
    "outputs": [
@@ -2983,21 +2669,21 @@
      "name": "positive",
      "type": "CONDITIONING",
      "links": [
-      45
+      50
      ]
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
      "links": [
-      46
+      51
      ]
     },
     {
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      47
+      52
      ]
     }
    ],
@@ -3012,35 +2698,35 @@
    "type": "KSampler",
    "pos": [
     2840,
-    1800
+    1960
    ],
    "size": [
     290,
     300
    ],
    "flags": {},
-   "order": 50,
+   "order": 43,
    "mode": 0,
    "inputs": [
     {
      "name": "model",
      "type": "MODEL",
-     "link": 92
+     "link": 97
     },
     {
      "name": "positive",
      "type": "CONDITIONING",
-     "link": 45
+     "link": 50
     },
     {
      "name": "negative",
      "type": "CONDITIONING",
-     "link": 46
+     "link": 51
     },
     {
      "name": "latent_image",
      "type": "LATENT",
-     "link": 47
+     "link": 52
     }
    ],
    "outputs": [
@@ -3048,7 +2734,7 @@
      "name": "LATENT",
      "type": "LATENT",
      "links": [
-      34
+      39
      ]
     }
    ],
@@ -3081,30 +2767,30 @@
    "type": "VaeDecodeTextureTrellis",
    "pos": [
     2840,
-    2160
+    2320
    ],
    "size": [
     230,
     100
    ],
    "flags": {},
-   "order": 51,
+   "order": 44,
    "mode": 0,
    "inputs": [
     {
      "name": "samples",
      "type": "LATENT",
-     "link": 34
+     "link": 39
     },
     {
      "name": "vae",
      "type": "VAE",
-     "link": 48
+     "link": 53
     },
     {
      "name": "shape_subdivides",
      "type": "SHAPE_SUBDIVIDES",
-     "link": 35
+     "link": 40
     }
    ],
    "outputs": [
@@ -3112,7 +2798,7 @@
      "name": "voxel_colors",
      "type": "VOXEL",
      "links": [
-      51
+      56
      ]
     }
    ],
@@ -3127,20 +2813,20 @@
    "type": "GetMeshInfo",
    "pos": [
     3170,
-    1640
+    1800
    ],
    "size": [
     250,
     120
    ],
    "flags": {},
-   "order": 52,
+   "order": 45,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 56
+     "link": 61
     }
    ],
    "outputs": [
@@ -3148,7 +2834,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      95
+      100
      ]
     },
     {
@@ -3168,20 +2854,20 @@
    "type": "RemeshMesh",
    "pos": [
     3170,
-    1820
+    1980
    ],
    "size": [
     390,
     274
    ],
    "flags": {},
-   "order": 53,
+   "order": 46,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 95
+     "link": 100
     }
    ],
    "outputs": [
@@ -3189,8 +2875,8 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      85,
-      93
+      90,
+      98
      ]
     }
    ],
@@ -3229,20 +2915,20 @@
    "type": "DecimateMesh",
    "pos": [
     3600,
-    1640
+    1800
    ],
    "size": [
     390,
     90
    ],
    "flags": {},
-   "order": 54,
+   "order": 47,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 93
+     "link": 98
     }
    ],
    "outputs": [
@@ -3250,7 +2936,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      61
+      66
      ]
     }
    ],
@@ -3274,20 +2960,20 @@
    "type": "MeshSmoothNormals",
    "pos": [
     3600,
-    1790
+    1950
    ],
    "size": [
     270,
     80
    ],
    "flags": {},
-   "order": 55,
+   "order": 48,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 61
+     "link": 66
     }
    ],
    "outputs": [
@@ -3295,7 +2981,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      62
+      67
      ]
     }
    ],
@@ -3316,14 +3002,14 @@
    "type": "PrimitiveInt",
    "pos": [
     3600,
-    2200
+    2360
    ],
    "size": [
     240,
     90
    ],
    "flags": {},
-   "order": 56,
+   "order": 49,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -3331,8 +3017,8 @@
      "name": "INT",
      "type": "INT",
      "links": [
-      70,
-      94
+      75,
+      99
      ]
     }
    ],
@@ -3352,18 +3038,18 @@
    }
   },
   {
-   "id": 425,
+   "id": 428,
    "type": "ArchForgeCameraPath",
    "pos": [
     0,
-    2480
+    2640
    ],
    "size": [
     380,
     330
    ],
    "flags": {},
-   "order": 57,
+   "order": 50,
    "mode": 0,
    "inputs": [],
    "outputs": [
@@ -3371,8 +3057,8 @@
      "name": "camera_path",
      "type": "STRING",
      "links": [
-      99,
-      100
+      107,
+      108
      ]
     }
    ],
@@ -3387,14 +3073,14 @@
     35,
     1,
     20,
-    30,
+    0,
     360,
     0,
     false
    ]
   },
   {
-   "id": 430,
+   "id": 433,
    "type": "MarkdownNote",
    "pos": [
     -560,
@@ -3405,7 +3091,7 @@
     1080
    ],
    "flags": {},
-   "order": 58,
+   "order": 51,
    "mode": 0,
    "inputs": [],
    "outputs": [],
@@ -3413,29 +3099,447 @@
     "Node name for S&R": "MarkdownNote"
    },
    "widgets_values": [
-    "# Sunlit Metaverse Plaza\nA bright low-poly landmark, inspired by social worlds such as Decentraland. The orbit loops without a visible cut.\n\n**Triangle budget:** Decentraland allows 10,000 triangles per 16 x 16 m parcel, so **Decimate Mesh** is set to 40,000 for a 2 x 2 parcel plot. Use 10,000 for one parcel. This sets the triangle count only: check scale, materials and file size before you publish. Not affiliated with Decentraland.\n\n## Before the first run\n1. Update ComfyUI. The 3D step needs its **Pixal3D** nodes, and MOSS needs its **MOSS-Image** nodes.\n2. Install **ComfyUI's ControlNet Auxiliary Preprocessors** and **WAS Node Suite (Revised)** in ComfyUI Manager. Do not use WAS Node Suite v3.\n3. Select your own files where a name is not on your computer.\n\n## Models\n**Groups 1 and 2**\n- `diffusion_models`: [moss_image_sft_int8_convrot](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors)\n- `diffusion_models`: [MOSS-Image 360](https://huggingface.co/jimmycarter/moss-image-360/resolve/main/transformer/diffusion_pytorch_model.safetensors?download=true) (10 GB). **Rename it to `moss_image_360.safetensors`.**\n- `text_encoders`: [qwen3.5_9b_w4a8_gptq](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors)\n- `vae`: [flux2-vae_small](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae_small.safetensors)\n- `loras`: [depth control](https://huggingface.co/thedeoxen/MOSS-Image-depth-control-lora/resolve/main/moss_image_sft_depth_control_lora.safetensors); [canny control](https://huggingface.co/thedeoxen/MOSS-Image-canny-control-lora/resolve/main/moss_image_sft_canny_control_lora.safetensors) only if you turn on `keep_artifacts`\n- `upscale_models`: `RealESRGAN_x2plus.pth`\n\n**Group 3**\n- `diffusion_models`: [pixal3d_int8_convrot](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors)\n- `vae`: [trellis_2_shape_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors), [trellis_2_texture_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors)\n- `clip_vision`: [dino_v3_L_naf](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors)\n- `geometry_estimation`: [moge_2_vitl_normal](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors)\n- `background_removal`: [birefnet](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors)\n\n## Tips\n- **Your own sketch:** add **Load Image** and connect it to `input_image` on Arch Forge, in place of the generated concept.\n- **Work in steps:** select a group's title and press **Ctrl+M** to mute it while you tune the others. Mute group 4 when you mute group 3.\n- **Faster test:** set Camera Path to 1280x720 and 3 seconds.\n- **Closer to the concept:** raise `start_at_step` on Arch Forge, or turn on `keep_artifacts`.\n- **Low VRAM:** set `weight_dtype` to `fp8_e4m3fn` on the MOSS-Image 360 model, and `supersample` to 1 on the video node.\n"
+    "# Sunlit Metaverse Plaza\nA bright low-poly landmark, inspired by social worlds such as Decentraland. The orbit loops without a visible cut.\n\n**Triangle budget:** Decentraland allows 10,000 triangles per 16 x 16 m parcel, so **Decimate Mesh** is set to 40,000 for a 2 x 2 parcel plot. Use 10,000 for one parcel. This sets the triangle count only: check scale, materials and file size before you publish. Not affiliated with Decentraland.\n\n## Before the first run\n1. Update ComfyUI. The 3D step needs its **Pixal3D** nodes, and MOSS needs its **MOSS-Image** nodes.\n2. Install **ComfyUI's ControlNet Auxiliary Preprocessors** and **WAS Node Suite (Revised)** in ComfyUI Manager. Do not use WAS Node Suite v3.\n3. Select your own files where a name is not on your computer.\n\n## Models\n**Groups 1 and 2**\n- `diffusion_models`: [moss_image_sft_int8_convrot](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors)\n- `diffusion_models`: [MOSS-Image 360](https://huggingface.co/jimmycarter/moss-image-360/resolve/main/transformer/diffusion_pytorch_model.safetensors?download=true) (10 GB). **Rename it to `moss_image_360.safetensors`.**\n- `text_encoders`: [qwen3.5_9b_w4a8_gptq](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors)\n- `vae`: [flux2-vae_small](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae_small.safetensors)\n- `loras`: [depth control](https://huggingface.co/thedeoxen/MOSS-Image-depth-control-lora/resolve/main/moss_image_sft_depth_control_lora.safetensors); [canny control](https://huggingface.co/thedeoxen/MOSS-Image-canny-control-lora/resolve/main/moss_image_sft_canny_control_lora.safetensors) only if you turn on `keep_artifacts`\n- `upscale_models`: `RealESRGAN_x2plus.pth`\n\n**Group 3**\n- `diffusion_models`: [pixal3d_int8_convrot](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/diffusion_models/pixal3d_int8_convrot.safetensors)\n- `vae`: [trellis_2_shape_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_shape_vae_bf16.safetensors), [trellis_2_texture_vae](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/vae/trellis_2_texture_vae_bf16.safetensors)\n- `clip_vision`: [dino_v3_L_naf](https://huggingface.co/Comfy-Org/Pixal3D/resolve/main/clip_vision/dino_v3_L_naf_fp32.safetensors)\n- `geometry_estimation`: [moge_2_vitl_normal](https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors)\n- `background_removal`: [birefnet](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors)\n\n## Tips\n- **Camera angle:** the picture is prompted to look down about 20 degrees. If yours differs, use the same number in three places: `pitch_deg` on *Photo placed in the panorama* and `angle_x` on *Level the building* (both negative), and `elevation_deg` on Camera Path. If the model leans, adjust `angle_x` first.\n- **Background match:** `start_azimuth_deg` 0 is the direction the picture was taken from. The building and background line up best there and drift apart as the camera moves away.\n- **Your own sketch:** add **Load Image** and connect it to `input_image` on Arch Forge, in place of the generated concept.\n- **Work in steps:** select a group's title and press **Ctrl+M** to mute it while you tune the others. Mute group 4 when you mute group 3.\n- **Faster test:** set Camera Path to 1280x720 and 3 seconds.\n- **Closer to the concept:** raise `start_at_step` on Arch Forge, or turn on `keep_artifacts`.\n- **Low VRAM:** set `weight_dtype` to `fp8_e4m3fn` on the MOSS-Image 360 model, and `supersample` to 1 on the video node.\n"
    ],
    "title": "Read me first"
   },
   {
-   "id": 196,
-   "type": "UnwrapMesh",
+   "id": 415,
+   "type": "ArchForgePhotoToEquirect",
    "pos": [
-    3600,
-    1930
+    0,
+    1280
    ],
    "size": [
-    260,
-    210
+    380,
+    170
+   ],
+   "flags": {},
+   "order": 52,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 20
+    },
+    {
+     "name": "subject_mask",
+     "type": "MASK",
+     "link": 103
+    }
+   ],
+   "outputs": [
+    {
+     "name": "equirect_image",
+     "type": "IMAGE",
+     "links": [
+      22
+     ]
+    },
+    {
+     "name": "inpaint_mask",
+     "type": "MASK",
+     "links": [
+      24
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgePhotoToEquirect"
+   },
+   "widgets_values": [
+    2048,
+    1024,
+    60.0,
+    0.0,
+    24,
+    -20.0
+   ],
+   "title": "Photo placed in the panorama"
+  },
+  {
+   "id": 416,
+   "type": "VAEEncode",
+   "pos": [
+    0,
+    1490
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 53,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "pixels",
+     "type": "IMAGE",
+     "link": 22
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 21
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      23
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "VAEEncode"
+   },
+   "title": "Encode the photo"
+  },
+  {
+   "id": 417,
+   "type": "SetLatentNoiseMask",
+   "pos": [
+    0,
+    1580
+   ],
+   "size": [
+    300,
+    60
+   ],
+   "flags": {},
+   "order": 54,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 23
+    },
+    {
+     "name": "mask",
+     "type": "MASK",
+     "link": 24
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      19
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "SetLatentNoiseMask"
+   },
+   "title": "Repaint the masked area"
+  },
+  {
+   "id": 420,
+   "type": "KSampler",
+   "pos": [
+    880,
+    820
+   ],
+   "size": [
+    300,
+    270
+   ],
+   "flags": {},
+   "order": 55,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "model",
+     "type": "MODEL",
+     "link": 16
+    },
+    {
+     "name": "positive",
+     "type": "CONDITIONING",
+     "link": 17
+    },
+    {
+     "name": "negative",
+     "type": "CONDITIONING",
+     "link": 18
+    },
+    {
+     "name": "latent_image",
+     "type": "LATENT",
+     "link": 19
+    }
+   ],
+   "outputs": [
+    {
+     "name": "LATENT",
+     "type": "LATENT",
+     "links": [
+      25
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "KSampler"
+   },
+   "widgets_values": [
+    3305,
+    "fixed",
+    40,
+    3.0,
+    "euler",
+    "simple",
+    1
+   ],
+   "title": "Generate panorama"
+  },
+  {
+   "id": 421,
+   "type": "ArchForgeCircularVAEDecode",
+   "pos": [
+    880,
+    1140
+   ],
+   "size": [
+    300,
+    90
+   ],
+   "flags": {},
+   "order": 56,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "samples",
+     "type": "LATENT",
+     "link": 25
+    },
+    {
+     "name": "vae",
+     "type": "VAE",
+     "link": 26
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      28
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgeCircularVAEDecode"
+   },
+   "widgets_values": [
+    16
+   ]
+  },
+  {
+   "id": 423,
+   "type": "ImageUpscaleWithModel",
+   "pos": [
+    1220,
+    940
+   ],
+   "size": [
+    340,
+    60
+   ],
+   "flags": {},
+   "order": 57,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "upscale_model",
+     "type": "UPSCALE_MODEL",
+     "link": 27
+    },
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 28
+    }
+   ],
+   "outputs": [
+    {
+     "name": "IMAGE",
+     "type": "IMAGE",
+     "links": [
+      29
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ImageUpscaleWithModel"
+   }
+  },
+  {
+   "id": 424,
+   "type": "ArchForgeEquirectSeamFix",
+   "pos": [
+    1220,
+    1050
+   ],
+   "size": [
+    340,
+    110
+   ],
+   "flags": {},
+   "order": 58,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 29
+    }
+   ],
+   "outputs": [
+    {
+     "name": "image",
+     "type": "IMAGE",
+     "links": [
+      30,
+      106,
+      110
+     ]
+    },
+    {
+     "name": "seam_mask",
+     "type": "MASK",
+     "links": []
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgeEquirectSeamFix"
+   },
+   "widgets_values": [
+    "feather_blend",
+    64
+   ]
+  },
+  {
+   "id": 425,
+   "type": "ArchForgeEquirectSlicer",
+   "pos": [
+    1600,
+    820
+   ],
+   "size": [
+    340,
+    190
    ],
    "flags": {},
    "order": 59,
    "mode": 0,
    "inputs": [
     {
+     "name": "image",
+     "type": "IMAGE",
+     "link": 30
+    }
+   ],
+   "outputs": [
+    {
+     "name": "views",
+     "type": "IMAGE",
+     "links": [
+      31
+     ]
+    },
+    {
+     "name": "camera_json",
+     "type": "STRING",
+     "links": [
+      32
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "ArchForgeEquirectSlicer"
+   },
+   "widgets_values": [
+    "ring_8",
+    768,
+    60,
+    0,
+    0
+   ]
+  },
+  {
+   "id": 426,
+   "type": "ArchForge3DViewer",
+   "pos": [
+    1980,
+    820
+   ],
+   "size": [
+    540,
+    460
+   ],
+   "flags": {},
+   "order": 60,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "views",
+     "type": "IMAGE",
+     "link": 31
+    },
+    {
+     "name": "camera_json",
+     "type": "STRING",
+     "link": 32
+    },
+    {
+     "name": "equirect_image",
+     "type": "IMAGE",
+     "link": null
+    },
+    {
+     "name": "model_3d",
+     "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
+     "link": null
+    },
+    {
+     "name": "camera_path",
+     "type": "STRING",
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ArchForge3DViewer"
+   },
+   "widgets_values": [
+    ""
+   ],
+   "title": "Look around the world (360° slices)"
+  },
+  {
+   "id": 196,
+   "type": "UnwrapMesh",
+   "pos": [
+    3600,
+    2090
+   ],
+   "size": [
+    260,
+    210
+   ],
+   "flags": {},
+   "order": 61,
+   "mode": 0,
+   "inputs": [
+    {
      "name": "mesh",
      "type": "MESH",
-     "link": 62
+     "link": 67
     },
     {
      "name": "resolution",
@@ -3443,7 +3547,7 @@
      "widget": {
       "name": "resolution"
      },
-     "link": 94
+     "link": 99
     }
    ],
    "outputs": [
@@ -3451,9 +3555,9 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      54,
-      57,
-      63
+      59,
+      62,
+      68
      ]
     }
    ],
@@ -3480,31 +3584,31 @@
    "type": "BakeTextureFromVoxel",
    "pos": [
     4030,
-    1640
+    1800
    ],
    "size": [
     230,
     110
    ],
    "flags": {},
-   "order": 60,
+   "order": 62,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 54
+     "link": 59
     },
     {
      "name": "voxel_colors",
      "type": "VOXEL",
-     "link": 51
+     "link": 56
     },
     {
      "name": "reference_mesh",
      "shape": 7,
      "type": "MESH",
-     "link": 68
+     "link": 73
     },
     {
      "name": "texture_size",
@@ -3512,7 +3616,7 @@
      "widget": {
       "name": "texture_size"
      },
-     "link": 70
+     "link": 75
     }
    ],
    "outputs": [
@@ -3520,21 +3624,21 @@
      "name": "base_color",
      "type": "IMAGE",
      "links": [
-      82
+      87
      ]
     },
     {
      "name": "metallic",
      "type": "IMAGE",
      "links": [
-      83
+      88
      ]
     },
     {
      "name": "roughness",
      "type": "IMAGE",
      "links": [
-      84
+      89
      ]
     }
    ],
@@ -3555,25 +3659,25 @@
    "type": "BakeAmbientOcclusion",
    "pos": [
     4030,
-    1810
+    1970
    ],
    "size": [
     230,
     200
    ],
    "flags": {},
-   "order": 61,
+   "order": 63,
    "mode": 0,
    "inputs": [
     {
      "name": "low_poly",
      "type": "MESH",
-     "link": 63
+     "link": 68
     },
     {
      "name": "high_poly",
      "type": "MESH",
-     "link": 85
+     "link": 90
     }
    ],
    "outputs": [
@@ -3581,7 +3685,7 @@
      "name": "occlusion",
      "type": "IMAGE",
      "links": [
-      81
+      86
      ]
     }
    ],
@@ -3610,43 +3714,43 @@
    "type": "ApplyTextureToMesh",
    "pos": [
     4300,
-    1640
+    1800
    ],
    "size": [
     250,
     170
    ],
    "flags": {},
-   "order": 62,
+   "order": 64,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 57
+     "link": 62
     },
     {
      "name": "base_color",
      "type": "IMAGE",
-     "link": 82
+     "link": 87
     },
     {
      "name": "metallic",
      "shape": 7,
      "type": "IMAGE",
-     "link": 83
+     "link": 88
     },
     {
      "name": "roughness",
      "shape": 7,
      "type": "IMAGE",
-     "link": 84
+     "link": 89
     },
     {
      "name": "occlusion",
      "shape": 7,
      "type": "IMAGE",
-     "link": 81
+     "link": 86
     },
     {
      "name": "normal_map",
@@ -3660,7 +3764,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      66
+      71
      ]
     }
    ],
@@ -3675,20 +3779,20 @@
    "type": "MeshSmoothNormals",
    "pos": [
     4300,
-    1870
+    2030
    ],
    "size": [
     270,
     80
    ],
    "flags": {},
-   "order": 63,
+   "order": 65,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 66
+     "link": 71
     }
    ],
    "outputs": [
@@ -3696,7 +3800,7 @@
      "name": "mesh",
      "type": "MESH",
      "links": [
-      69
+      101
      ]
     }
    ],
@@ -3713,24 +3817,65 @@
    }
   },
   {
+   "id": 427,
+   "type": "RotateMesh",
+   "pos": [
+    4610,
+    2100
+   ],
+   "size": [
+    300,
+    180
+   ],
+   "flags": {},
+   "order": 66,
+   "mode": 0,
+   "inputs": [
+    {
+     "name": "mesh",
+     "type": "MESH",
+     "link": 101
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mesh",
+     "type": "MESH",
+     "links": [
+      102
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "RotateMesh"
+   },
+   "widgets_values": [
+    "euler_xyz",
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "title": "Level the building (minus the photo angle)"
+  },
+  {
    "id": 285,
    "type": "MeshToFile3D",
    "pos": [
     4300,
-    2010
+    2170
    ],
    "size": [
     230,
     40
    ],
    "flags": {},
-   "order": 64,
+   "order": 67,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH",
-     "link": 69
+     "link": 102
     }
    ],
    "outputs": [
@@ -3738,9 +3883,9 @@
      "name": "model_3d",
      "type": "FILE_3D_GLB",
      "links": [
-      96,
-      97,
-      101
+      104,
+      105,
+      109
      ]
     }
    ],
@@ -3751,24 +3896,24 @@
    }
   },
   {
-   "id": 426,
+   "id": 429,
    "type": "SaveGLB",
    "pos": [
     0,
-    2870
+    3030
    ],
    "size": [
     380,
     300
    ],
    "flags": {},
-   "order": 65,
+   "order": 68,
    "mode": 0,
    "inputs": [
     {
      "name": "mesh",
      "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
-     "link": 96
+     "link": 104
     }
    ],
    "outputs": [],
@@ -3776,23 +3921,23 @@
     "Node name for S&R": "SaveGLB"
    },
    "widgets_values": [
-    "ArchForge/MOSS-metaverse-plaza/model"
+    "ArchForge/model"
    ],
    "title": "Save the model (GLB)"
   },
   {
-   "id": 427,
+   "id": 430,
    "type": "ArchForge3DViewer",
    "pos": [
     420,
-    2480
+    2640
    ],
    "size": [
     720,
     690
    ],
    "flags": {},
-   "order": 66,
+   "order": 69,
    "mode": 0,
    "inputs": [
     {
@@ -3808,17 +3953,17 @@
     {
      "name": "equirect_image",
      "type": "IMAGE",
-     "link": 98
+     "link": 106
     },
     {
      "name": "model_3d",
      "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
-     "link": 97
+     "link": 105
     },
     {
      "name": "camera_path",
      "type": "STRING",
-     "link": 99
+     "link": 107
     }
    ],
    "outputs": [],
@@ -3831,34 +3976,34 @@
    "title": "Approve the shot"
   },
   {
-   "id": 428,
+   "id": 431,
    "type": "ArchForge3DVideoRender",
    "pos": [
     1180,
-    2480
+    2640
    ],
    "size": [
     420,
     560
    ],
    "flags": {},
-   "order": 67,
+   "order": 70,
    "mode": 0,
    "inputs": [
     {
      "name": "camera_path",
      "type": "STRING",
-     "link": 100
+     "link": 108
     },
     {
      "name": "model_3d",
      "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D",
-     "link": 101
+     "link": 109
     },
     {
      "name": "panorama",
      "type": "IMAGE",
-     "link": 102
+     "link": 110
     }
    ],
    "outputs": [
@@ -3871,7 +4016,7 @@
      "name": "poster",
      "type": "IMAGE",
      "links": [
-      103
+      111
      ]
     },
     {
@@ -3896,29 +4041,30 @@
     "presentation (crf 16)",
     true,
     true,
-    "ArchForge/MOSS-metaverse-plaza/video",
-    ""
+    "ArchForge/video",
+    "",
+    0.0
    ]
   },
   {
-   "id": 429,
+   "id": 432,
    "type": "PreviewImage",
    "pos": [
     1640,
-    2480
+    2640
    ],
    "size": [
     420,
     420
    ],
    "flags": {},
-   "order": 68,
+   "order": 71,
    "mode": 0,
    "inputs": [
     {
      "name": "images",
      "type": "IMAGE",
-     "link": 103
+     "link": 111
     }
    ],
    "outputs": [],
@@ -4037,7 +4183,7 @@
    14,
    402,
    0,
-   416,
+   418,
    0,
    "CLIP"
   ],
@@ -4045,7 +4191,7 @@
    15,
    402,
    0,
-   417,
+   419,
    0,
    "CLIP"
   ],
@@ -4053,84 +4199,108 @@
    16,
    414,
    0,
-   418,
+   420,
    0,
    "MODEL"
   ],
   [
    17,
-   416,
-   0,
    418,
+   0,
+   420,
    1,
    "CONDITIONING"
   ],
   [
    18,
-   417,
+   419,
    0,
-   418,
+   420,
    2,
    "CONDITIONING"
   ],
   [
    19,
-   415,
+   417,
    0,
-   418,
+   420,
    3,
    "LATENT"
   ],
   [
    20,
-   418,
+   410,
    0,
-   419,
+   415,
    0,
-   "LATENT"
+   "IMAGE"
   ],
   [
    21,
    403,
    0,
-   419,
+   416,
    1,
    "VAE"
   ],
   [
    22,
+   415,
+   0,
+   416,
+   0,
+   "IMAGE"
+  ],
+  [
+   23,
+   416,
+   0,
+   417,
+   0,
+   "LATENT"
+  ],
+  [
+   24,
+   415,
+   1,
+   417,
+   1,
+   "MASK"
+  ],
+  [
+   25,
    420,
    0,
    421,
    0,
-   "UPSCALE_MODEL"
-  ],
-  [
-   23,
-   419,
-   0,
-   421,
-   1,
-   "IMAGE"
-  ],
-  [
-   24,
-   421,
-   0,
-   422,
-   0,
-   "IMAGE"
-  ],
-  [
-   25,
-   422,
-   0,
-   423,
-   0,
-   "IMAGE"
+   "LATENT"
   ],
   [
    26,
+   403,
+   0,
+   421,
+   1,
+   "VAE"
+  ],
+  [
+   27,
+   422,
+   0,
+   423,
+   0,
+   "UPSCALE_MODEL"
+  ],
+  [
+   28,
+   421,
+   0,
+   423,
+   1,
+   "IMAGE"
+  ],
+  [
+   29,
    423,
    0,
    424,
@@ -4138,15 +4308,31 @@
    "IMAGE"
   ],
   [
-   27,
-   423,
-   1,
+   30,
    424,
+   0,
+   425,
+   0,
+   "IMAGE"
+  ],
+  [
+   31,
+   425,
+   0,
+   426,
+   0,
+   "IMAGE"
+  ],
+  [
+   32,
+   425,
+   1,
+   426,
    1,
    "STRING"
   ],
   [
-   28,
+   33,
    55,
    0,
    56,
@@ -4154,7 +4340,7 @@
    "MOGE_MODEL"
   ],
   [
-   29,
+   34,
    87,
    0,
    3,
@@ -4162,7 +4348,7 @@
    "LATENT"
   ],
   [
-   30,
+   35,
    91,
    0,
    18,
@@ -4170,7 +4356,7 @@
    "CONDITIONING"
   ],
   [
-   31,
+   36,
    91,
    1,
    18,
@@ -4178,7 +4364,7 @@
    "CONDITIONING"
   ],
   [
-   32,
+   37,
    91,
    2,
    18,
@@ -4186,7 +4372,7 @@
    "LATENT"
   ],
   [
-   33,
+   38,
    23,
    0,
    92,
@@ -4194,7 +4380,7 @@
    "LATENT"
   ],
   [
-   34,
+   39,
    12,
    0,
    93,
@@ -4202,7 +4388,7 @@
    "LATENT"
   ],
   [
-   35,
+   40,
    92,
    1,
    93,
@@ -4210,7 +4396,7 @@
    "SHAPE_SUBDIVIDES"
   ],
   [
-   36,
+   41,
    91,
    0,
    94,
@@ -4218,7 +4404,7 @@
    "CONDITIONING"
   ],
   [
-   37,
+   42,
    91,
    1,
    94,
@@ -4226,7 +4412,7 @@
    "CONDITIONING"
   ],
   [
-   38,
+   43,
    18,
    0,
    94,
@@ -4234,63 +4420,63 @@
    "LATENT"
   ],
   [
-   39,
-   94,
-   0,
-   23,
-   1,
-   "CONDITIONING"
-  ],
-  [
-   40,
-   94,
-   1,
-   23,
-   2,
-   "CONDITIONING"
-  ],
-  [
-   41,
-   94,
-   2,
-   23,
-   3,
-   "LATENT"
-  ],
-  [
-   42,
-   94,
-   0,
-   98,
-   0,
-   "CONDITIONING"
-  ],
-  [
-   43,
-   94,
-   1,
-   98,
-   1,
-   "CONDITIONING"
-  ],
-  [
    44,
-   23,
+   94,
    0,
-   98,
-   2,
-   "LATENT"
+   23,
+   1,
+   "CONDITIONING"
   ],
   [
    45,
-   98,
-   0,
-   12,
+   94,
    1,
+   23,
+   2,
    "CONDITIONING"
   ],
   [
    46,
+   94,
+   2,
+   23,
+   3,
+   "LATENT"
+  ],
+  [
+   47,
+   94,
+   0,
+   98,
+   0,
+   "CONDITIONING"
+  ],
+  [
+   48,
+   94,
+   1,
+   98,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   49,
+   23,
+   0,
+   98,
+   2,
+   "LATENT"
+  ],
+  [
+   50,
+   98,
+   0,
+   12,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   51,
    98,
    1,
    12,
@@ -4298,7 +4484,7 @@
    "CONDITIONING"
   ],
   [
-   47,
+   52,
    98,
    2,
    12,
@@ -4306,7 +4492,7 @@
    "LATENT"
   ],
   [
-   48,
+   53,
    118,
    0,
    93,
@@ -4314,7 +4500,7 @@
    "VAE"
   ],
   [
-   49,
+   54,
    3,
    0,
    119,
@@ -4322,7 +4508,7 @@
    "LATENT"
   ],
   [
-   50,
+   55,
    119,
    0,
    91,
@@ -4330,7 +4516,7 @@
    "VOXEL"
   ],
   [
-   51,
+   56,
    93,
    0,
    147,
@@ -4338,7 +4524,7 @@
    "VOXEL"
   ],
   [
-   52,
+   57,
    193,
    0,
    192,
@@ -4346,7 +4532,7 @@
    "BACKGROUND_REMOVAL"
   ],
   [
-   53,
+   58,
    410,
    0,
    192,
@@ -4354,7 +4540,7 @@
    "IMAGE"
   ],
   [
-   54,
+   59,
    196,
    0,
    147,
@@ -4362,7 +4548,7 @@
    "MESH"
   ],
   [
-   55,
+   60,
    199,
    0,
    125,
@@ -4370,7 +4556,7 @@
    "MODEL"
   ],
   [
-   56,
+   61,
    92,
    0,
    202,
@@ -4378,7 +4564,7 @@
    "MESH"
   ],
   [
-   57,
+   62,
    196,
    0,
    210,
@@ -4386,7 +4572,7 @@
    "MESH"
   ],
   [
-   58,
+   63,
    108,
    0,
    3,
@@ -4394,7 +4580,7 @@
    "MODEL"
   ],
   [
-   59,
+   64,
    126,
    0,
    18,
@@ -4402,7 +4588,7 @@
    "MODEL"
   ],
   [
-   60,
+   65,
    125,
    0,
    108,
@@ -4410,7 +4596,7 @@
    "MODEL"
   ],
   [
-   61,
+   66,
    186,
    0,
    238,
@@ -4418,7 +4604,7 @@
    "MESH"
   ],
   [
-   62,
+   67,
    238,
    0,
    196,
@@ -4426,7 +4612,7 @@
    "MESH"
   ],
   [
-   63,
+   68,
    196,
    0,
    233,
@@ -4434,7 +4620,7 @@
    "MESH"
   ],
   [
-   64,
+   69,
    56,
    0,
    242,
@@ -4442,7 +4628,7 @@
    "MOGE_GEOMETRY"
   ],
   [
-   65,
+   70,
    126,
    0,
    23,
@@ -4450,7 +4636,7 @@
    "MODEL"
   ],
   [
-   66,
+   71,
    210,
    0,
    260,
@@ -4458,7 +4644,7 @@
    "MESH"
   ],
   [
-   67,
+   72,
    279,
    0,
    126,
@@ -4466,7 +4652,7 @@
    "MODEL"
   ],
   [
-   68,
+   73,
    92,
    0,
    147,
@@ -4474,15 +4660,7 @@
    "MESH"
   ],
   [
-   69,
-   260,
-   0,
-   285,
-   0,
-   "MESH"
-  ],
-  [
-   70,
+   75,
    288,
    0,
    147,
@@ -4490,7 +4668,7 @@
    "INT"
   ],
   [
-   71,
+   76,
    15,
    0,
    298,
@@ -4498,7 +4676,7 @@
    "CLIP_VISION"
   ],
   [
-   72,
+   77,
    242,
    0,
    298,
@@ -4506,7 +4684,7 @@
    "FLOAT"
   ],
   [
-   73,
+   78,
    312,
    0,
    56,
@@ -4514,7 +4692,7 @@
    "IMAGE"
   ],
   [
-   74,
+   79,
    312,
    0,
    298,
@@ -4522,7 +4700,7 @@
    "IMAGE"
   ],
   [
-   75,
+   80,
    117,
    0,
    119,
@@ -4530,7 +4708,7 @@
    "VAE"
   ],
   [
-   76,
+   81,
    312,
    0,
    302,
@@ -4538,7 +4716,7 @@
    "IMAGE"
   ],
   [
-   77,
+   82,
    410,
    0,
    312,
@@ -4546,7 +4724,7 @@
    "IMAGE"
   ],
   [
-   78,
+   83,
    117,
    0,
    94,
@@ -4554,7 +4732,7 @@
    "VAE"
   ],
   [
-   79,
+   84,
    117,
    0,
    92,
@@ -4562,7 +4740,7 @@
    "VAE"
   ],
   [
-   80,
+   85,
    192,
    0,
    312,
@@ -4570,7 +4748,7 @@
    "MASK"
   ],
   [
-   81,
+   86,
    233,
    0,
    210,
@@ -4578,7 +4756,7 @@
    "IMAGE"
   ],
   [
-   82,
+   87,
    147,
    0,
    210,
@@ -4586,7 +4764,7 @@
    "IMAGE"
   ],
   [
-   83,
+   88,
    147,
    1,
    210,
@@ -4594,7 +4772,7 @@
    "IMAGE"
   ],
   [
-   84,
+   89,
    147,
    2,
    210,
@@ -4602,7 +4780,7 @@
    "IMAGE"
   ],
   [
-   85,
+   90,
    241,
    0,
    233,
@@ -4610,7 +4788,7 @@
    "MESH"
   ],
   [
-   86,
+   91,
    298,
    0,
    3,
@@ -4618,7 +4796,7 @@
    "CONDITIONING"
   ],
   [
-   87,
+   92,
    298,
    0,
    91,
@@ -4626,7 +4804,7 @@
    "CONDITIONING"
   ],
   [
-   88,
+   93,
    298,
    1,
    3,
@@ -4634,7 +4812,7 @@
    "CONDITIONING"
   ],
   [
-   89,
+   94,
    298,
    1,
    91,
@@ -4642,7 +4820,7 @@
    "CONDITIONING"
   ],
   [
-   90,
+   95,
    319,
    0,
    199,
@@ -4650,7 +4828,7 @@
    "MODEL"
   ],
   [
-   91,
+   96,
    319,
    0,
    279,
@@ -4658,7 +4836,7 @@
    "MODEL"
   ],
   [
-   92,
+   97,
    319,
    0,
    12,
@@ -4666,7 +4844,7 @@
    "MODEL"
   ],
   [
-   93,
+   98,
    241,
    0,
    186,
@@ -4674,7 +4852,7 @@
    "MESH"
   ],
   [
-   94,
+   99,
    288,
    0,
    196,
@@ -4682,7 +4860,7 @@
    "INT"
   ],
   [
-   95,
+   100,
    202,
    0,
    241,
@@ -4690,66 +4868,90 @@
    "MESH"
   ],
   [
-   96,
+   101,
+   260,
+   0,
+   427,
+   0,
+   "MESH"
+  ],
+  [
+   102,
+   427,
+   0,
    285,
    0,
-   426,
+   "MESH"
+  ],
+  [
+   103,
+   192,
+   0,
+   415,
+   1,
+   "MASK"
+  ],
+  [
+   104,
+   285,
+   0,
+   429,
    0,
    "FILE_3D_GLB"
   ],
   [
-   97,
+   105,
    285,
    0,
-   427,
+   430,
    3,
    "FILE_3D_GLB"
   ],
   [
-   98,
-   422,
+   106,
+   424,
    0,
-   427,
+   430,
    2,
    "IMAGE"
   ],
   [
-   99,
-   425,
+   107,
+   428,
    0,
-   427,
+   430,
    4,
    "STRING"
   ],
   [
-   100,
-   425,
-   0,
+   108,
    428,
+   0,
+   431,
    0,
    "STRING"
   ],
   [
-   101,
+   109,
    285,
    0,
-   428,
+   431,
    1,
    "FILE_3D_GLB"
   ],
   [
-   102,
-   422,
+   110,
+   424,
    0,
-   428,
+   431,
    2,
    "IMAGE"
   ],
   [
-   103,
-   428,
+   111,
+   431,
    1,
-   429,
+   432,
    0,
    "IMAGE"
   ]
@@ -4775,7 +4977,7 @@
     -20,
     730,
     2560,
-    700
+    930
    ],
    "color": "#8a5fa8",
    "font_size": 24,
@@ -4786,8 +4988,8 @@
    "title": "3. Image to 3D (ComfyUI's own Pixal3D nodes)",
    "bounding": [
     -20,
-    1550,
-    4610,
+    1710,
+    4950,
     770
    ],
    "color": "#a1753f",
@@ -4799,7 +5001,7 @@
    "title": "4. Presentation video",
    "bounding": [
     -20,
-    2390,
+    2550,
     2100,
     800
    ],

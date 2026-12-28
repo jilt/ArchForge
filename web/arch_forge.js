@@ -79,8 +79,35 @@ const MOSS_ONLY = new Set([
 
 const LEGACY_KEYS = ["type", "computeSize", "draw", "mouse"];
 
+// Saved workflows store the Arch Forge widget values by position. Before "Remove NukeCornerPin",
+// the node had 11 more widgets (66 or 67 values), so those values are dropped on load.
+// The rest of the list already matches the current order.
+const NUKE_LEGACY_LENGTHS = [66, 67];
+const NUKE_LEGACY_INDEXES = [25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 49];
+
+function archForgeWidgetValues(values) {
+  // The settings panel is saved as a trailing "". In shorter, older lists that "" would land on
+  // the next widget (vae_name or workflow), so drop it and let that widget keep its default.
+  if (values[values.length - 1] === "") values = values.slice(0, -1);
+  if (!NUKE_LEGACY_LENGTHS.includes(values.length)) return values;
+  // enable_nuke is a boolean and corner_pin_scope a string; otherwise this is not the old layout.
+  if (typeof values[25] !== "boolean" || typeof values[49] !== "string") return values;
+  return values.filter((_, i) => !NUKE_LEGACY_INDEXES.includes(i));
+}
+
 app.registerExtension({
   name: "ArchForge.UI",
+  beforeRegisterNodeDef(nodeType, nodeData) {
+    if (nodeData?.name !== "ArchForgeNode") return;
+    // Remap the saved values before ComfyUI applies them to the widgets.
+    const configure = nodeType.prototype.configure;
+    nodeType.prototype.configure = function (info) {
+      if (info && Array.isArray(info.widgets_values)) {
+        info.widgets_values = archForgeWidgetValues(info.widgets_values);
+      }
+      return configure.call(this, info);
+    };
+  },
   nodeCreated(node) {
     if (node.comfyClass !== "ArchForgeNode" || node._archForgeUI) return;
     node._archForgeUI = true;

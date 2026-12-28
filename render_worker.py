@@ -139,6 +139,66 @@ def load_model(gfx, path, max_texture_size):
     return gltf, wrapper, meshes, extent * scale, texture_bytes
 
 
+def make_bloom_pass(strength, levels):
+    """Bloom for areas brighter than white only.
+
+    pygfx's own pass has no threshold, so it would also brighten the sky and every lit wall. This keeps its blur
+    chain and changes the first step (bright areas only) and the last one (add the halo, keep the image).
+    """
+    from pygfx.renderers.wgpu import PhysicalBasedBloomPass
+    from pygfx.renderers.wgpu.engine.effectpasses import FullQuadPass
+
+    class BrightPass(FullQuadPass):
+        uniform_type = dict(threshold="f4")
+        wgsl = """
+            fn bright(c: vec3<f32>) -> vec4<f32> {
+                let peak = max(c.r, max(c.g, c.b));
+                let excess = max(peak - u_effect.threshold, 0.0) / max(peak, 0.0001);
+                // Weighting by brightness stops single very bright pixels from flickering.
+                let weight = 1.0 / (1.0 + peak);
+                return vec4<f32>(c * excess * weight, weight);
+            }
+
+            @fragment
+            fn fs_main(varyings: Varyings) -> @location(0) vec4<f32> {
+                let uv = varyings.texCoord;
+                var sum = bright(textureSample(colorTex, texSampler, uv, vec2i(-1, -1)).rgb);
+                sum += bright(textureSample(colorTex, texSampler, uv, vec2i(1, -1)).rgb);
+                sum += bright(textureSample(colorTex, texSampler, uv, vec2i(-1, 1)).rgb);
+                sum += bright(textureSample(colorTex, texSampler, uv, vec2i(1, 1)).rgb);
+                return vec4<f32>(sum.rgb / sum.a, 1.0);
+            }
+        """
+
+    class AddPass(FullQuadPass):
+        uniform_type = dict(bloom_strength="f4")
+        wgsl = """
+            @fragment
+            fn fs_main(varyings: Varyings) -> @location(0) vec4<f32> {
+                let original = textureSample(originalTex, texSampler, varyings.texCoord);
+                let halo = textureSample(bloomTex, texSampler, varyings.texCoord).rgb;
+                return vec4<f32>(original.rgb + halo * u_effect.bloom_strength, original.a);
+            }
+        """
+
+    class GlowPass(PhysicalBasedBloomPass):
+        def __init__(self):
+            # The blur chain adds its levels together, so divide by their number.
+            super().__init__(bloom_strength=strength / levels, max_mip_levels=levels)
+            self._bright_pass = BrightPass()
+            self._bright_pass._uniform_data["threshold"] = 1.0
+            self._composite_pass = AddPass()
+
+        def _perform_downsampling(self, command_encoder, source_view):
+            for level in range(self._bloom_texture.mip_level_count):
+                target_view = self._bloom_texture.create_view(base_mip_level=level, mip_level_count=1)
+                step = self._bright_pass if level == 0 else self._downsample_pass
+                step.render(command_encoder, colorTex=source_view, targetTex=target_view)
+                source_view = target_view
+
+    return GlowPass()
+
+
 def add_sun(gfx, scene, job):
     azimuth = math.radians(job["sun_azimuth_deg"])
     elevation = math.radians(job["sun_elevation_deg"])
@@ -268,7 +328,12 @@ def render(job):
     if max(width, height) * supersample > MAX_INTERNAL_SIDE:
         supersample = 1
     canvas = RenderCanvas(size=(width, height), pixel_ratio=1.0)
-    renderer = gfx.WgpuRenderer(canvas, pixel_scale=supersample)
+    bloom = job.get("bloom", 0.0)
+    # Bloom needs float buffers, because 8-bit ones cannot hold anything brighter than white.
+    renderer = gfx.WgpuRenderer(canvas, pixel_scale=supersample, color_precision="float16" if bloom > 0 else "uint8")
+    if bloom > 0:
+        # One more blur level when supersampling keeps the halo the same size in the video.
+        renderer.effect_passes = (*renderer.effect_passes, make_bloom_pass(bloom, 7 if supersample == 2 else 6))
     internal_pixels = width * height * supersample ** 2
     adapter = renderer.device.adapter
     send(
@@ -276,8 +341,9 @@ def render(job):
         gpu=str(getattr(adapter, "summary", "unknown GPU")),
         supersample=supersample,
         # Estimate: colour, pick, depth-stencil and post-processing targets are about 32 bytes per internal pixel.
+        # Bloom adds 8 for the float buffers and about 3 for its half-size blur chain.
         vram_mb=round((
-            texture_bytes + geometry_bytes(meshes) + cube.nbytes * 4 / 3 + internal_pixels * 32
+            texture_bytes + geometry_bytes(meshes) + cube.nbytes * 4 / 3 + internal_pixels * (43 if bloom > 0 else 32)
             + (1024 * 1024 * 4 if job["shadows"] else 0)
         ) / 1e6),
     )

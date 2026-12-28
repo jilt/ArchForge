@@ -144,6 +144,9 @@ class ArchForge3DVideoRender:
                                         "tooltip": "Used when model_3d is not connected. Absolute, or relative to "
                                                    "the output, input or temp folder."}),
                 "panorama": ("IMAGE", {"tooltip": "2:1 equirectangular image used as sky and lighting."}),
+                "bloom": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 3.0, "step": 0.05,
+                                    "tooltip": "Soft halo around very bright areas, such as an emissive texture. "
+                                               "0 turns it off; start at 0.5."}),
             },
         }
 
@@ -161,7 +164,7 @@ class ArchForge3DVideoRender:
 
     def render(self, camera_path, background, plinth, shadows, sun_intensity, sun_azimuth_deg, sun_elevation_deg,
                environment_intensity, supersample, max_texture_size, quality, play_model_animation, free_vram_first,
-               filename_prefix, model_3d=None, glb_path="", panorama=None):
+               filename_prefix, model_3d=None, glb_path="", panorama=None, bloom=0.0):
         _check_dependencies()
         path = parse_camera_path(camera_path)
         temp_root = folder_paths.get_temp_directory()
@@ -207,6 +210,7 @@ class ArchForge3DVideoRender:
                 "max_texture_size": int(max_texture_size),
                 "crf": QUALITY_CRF[quality],
                 "play_model_animation": play_model_animation,
+                "bloom": float(bloom),
             }
             job_path = os.path.join(work_dir, "job.json")
             with open(job_path, "w", encoding="utf-8") as handle:
