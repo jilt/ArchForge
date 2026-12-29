@@ -37,6 +37,7 @@ Use this skill when creating, editing, or debugging ComfyUI workflows that use *
 | `ArchForge3DViewer` | Arch Forge 3D Viewer (360° / GLB) | `ArchForge/360` | Interactive Three.js 3D viewport inside ComfyUI for sliced 360° views + `camera_json`, direct equirect panoramas, and `.glb` meshes (`glb_path` or `model_3d`). Plays `camera_path` and GLB animations. |
 | `ArchForgeCameraPath` | Arch Forge Camera Path (3D) | `ArchForge/3D` | Bakes a camera move (`orbit`, `arc`, `dolly_in`, `crane_up`, `hero_reveal`, `flythrough`), resolution and fps into `camera_path` for the viewer and the video renderer. |
 | `ArchForgeEmissiveTexture` | Arch Forge Emissive Texture (Glow) | `ArchForge/3D` | Adds an emissive map to a textured `MESH` from its bright, saturated colours. Place after `ApplyTextureToMesh`. Pair with `bloom` on the video renderer. |
+| `ArchForgeSaveTextures` | Arch Forge Save Textures (PNG) | `ArchForge/3D` | Output node. Saves the textures inside a GLB/glTF (`model_3d` or `glb_path`) as PNG files in the output folder, one per use: base_color, metallic_roughness, normal, emissive. |
 | `ArchForge3DVideoRender` | Arch Forge 3D Video Render (GLB → MP4) | `ArchForge/3D` | Renders a GLB along `camera_path` to H.264 MP4 in a separate low VRAM process. Its packages are in `requirements.txt` (Python 3.11+). |
 
 ## Required Dependencies

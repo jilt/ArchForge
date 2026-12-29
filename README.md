@@ -48,6 +48,7 @@ Arch Forge is a suite of ComfyUI nodes that run on your own GPU. Give it a drawi
 | **Arch Forge Camera Path (3D)** | `ArchForge/3D` | Designs one camera move for both the viewer and the video |
 | **Arch Forge Emissive Texture (Glow)** | `ArchForge/3D` | Makes neon and lit windows on a textured mesh glow |
 | **Arch Forge 3D Video Render (GLB → MP4)** | `ArchForge/3D` | Renders a GLB along the camera path to an H.264 video |
+| **Arch Forge Save Textures (PNG)** | `ArchForge/3D` | Saves the textures inside a GLB as separate PNG files |
 
 Each part works on its own. Together they cover a full presentation:
 
@@ -495,6 +496,20 @@ Image-to-3D models paint neon and lit windows as plain colour, so they go dark w
 
 Then set `bloom` on the video node to add a halo; start at 0.5. Bloom affects everything brighter than white, including strong sunlight on pale walls. Glowing areas do not light the surfaces around them. The glow is stored in the GLB, so other glTF viewers can show it too.
 
+### Textures as separate files
+
+A GLB keeps its textures inside the model file. To get them as PNG files as well, connect **Mesh to File3D** to `model_3d` on **Save Textures**, or enter a saved GLB in `glb_path`. The files go to `output/ArchForge/textures`, named after their use:
+
+| File ends in | Contents |
+|---|---|
+| `base_color` | Colour, with transparency if the model has it |
+| `metallic_roughness` | Roughness in the green channel, metalness in the blue channel |
+| `occlusion_roughness_metallic` | The same, with ambient occlusion in the red channel |
+| `normal` | Surface detail (OpenGL, green up) |
+| `emissive` | Glow, from **Emissive Texture** |
+
+Only the textures the model has are saved. PNG textures are copied unchanged, and other formats are converted. The GLB is not modified.
+
 ### Render settings
 
 | Setting | Default | Description |
@@ -686,6 +701,7 @@ ArchForge/
 ├── model_source.py         # GLB and File3D input handling
 ├── video_render_3d.py      # GLB → MP4 node
 ├── emissive_texture.py     # glow texture for meshes
+├── save_textures.py        # GLB textures → PNG node
 ├── render_worker.py        # renderer, runs as a separate process
 ├── web/                    # grouped panel and Three.js viewer
 ├── examples/               # workflows and pictures
@@ -709,6 +725,7 @@ Bug reports and ideas are welcome in [Issues](https://github.com/jilt/ArchForge/
 - Added **Arch Forge Photo Scene**, **Place Building** and **Scene Background**: MoGe on the full photo sets the camera, the building's size and distance, and a background with parallax.
 - Added **Arch Forge Audio Camera Motion**, and an `audio` input on 3D Video Render.
 - Added **Arch Forge Emissive Texture**, with bloom in the video and the 3D viewer.
+- Added **Arch Forge Save Textures**, which saves the textures of a GLB as PNG files.
 - Workflows saved with the first versions of Arch Forge load with their values in the right fields again.
 - Rewrote the README, including documentation for the 360° nodes.
 - Added three complete style workflows, each in a MOSS and an SDXL version.
