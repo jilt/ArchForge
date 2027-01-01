@@ -456,7 +456,7 @@ Place Building scene ─► Camera Path
 
 | Setting | Default | Description |
 |---|---:|---|
-| `ground` | auto | Reads the camera's tilt from the ground. `manual` uses `pitch_deg` |
+| `ground` | auto | Reads the camera's tilt from the ground and the building's walls. `manual` uses `pitch_deg` |
 | `clear_radius` | 1.8 | Space kept free for the camera, in photo-camera distances. Nearer objects move out to its edge |
 | `dome_radius` | 8 | Distance of the sky and horizon. Smaller gives more parallax |
 

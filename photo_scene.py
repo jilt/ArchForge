@@ -48,42 +48,68 @@ def crop_window(mask, pad_factor):
     return (left + right) * 0.5, (top + bottom) * 0.5, max(right - left, bottom - top) * pad_factor
 
 
-def find_ground(points, normals, outside):
-    """Tilt of the camera from the ground in the photo. Returns (pitch_deg, share of pixels), or None.
+def find_tilt(points, normals, outside, inside):
+    """Tilt of the camera from the ground and the building's walls. Returns (pitch_deg, note), or None.
 
-    The camera is assumed not to roll. For every tilt, the ground is the height most of the surroundings share.
+    The camera is assumed not to roll. At the right tilt most of the surroundings share one height, and the walls are
+    upright. Either can mislead alone: a building that fills the photo leaves only a strip of ground.
     """
     step = max(1, max(outside.shape) // 256)
-    points, outside = points[::step, ::step], outside[::step, ::step]
-    outside = outside & np.isfinite(points).all(axis=-1)
-    total = int(outside.sum())
-    if total < 200:
-        return None
-    selected = points[outside]
-    facing = normals[::step, ::step][outside] if normals is not None else None
-    tolerance = 0.02 * float(np.median(-selected[:, 2]))
+    points = points[::step, ::step]
+    finite = np.isfinite(points).all(axis=-1)
+    outside, inside = outside[::step, ::step] & finite, inside[::step, ::step] & finite
+    around, building = points[outside], points[inside]
+    facing = normals[::step, ::step] if normals is not None else None
+    around_facing = facing[outside] if facing is not None else None
+    wall_facing = facing[inside] if facing is not None and len(building) >= 200 else None
+    tolerance = 0.02 * float(np.median(-around[:, 2])) if len(around) >= 200 else None
 
-    def support(pitch, width):
+    def ground(pitch, width):
+        """Share of the surroundings that lie at one height below the camera."""
+        if tolerance is None:
+            return 0.0
         up = tilt_matrix(pitch)[1]
-        height = selected @ up
+        height = around @ up
         keep = height < 0.0  # the ground is below the camera
-        if facing is not None:
-            keep &= facing @ up > 0.9
+        if around_facing is not None:
+            keep &= around_facing @ up > 0.9
         height = height[keep]
         if height.size == 0:
-            return 0
+            return 0.0
         bins = np.floor((height - height.min()) / width).astype(np.int64)
         counts = np.bincount(np.minimum(bins, 100000))
         # Two neighbouring bins, so a ground that falls on a bin edge is not split.
-        return int((counts[:-1] + counts[1:]).max()) if counts.size > 1 else int(counts[0])
+        best = (counts[:-1] + counts[1:]).max() if counts.size > 1 else counts[0]
+        return float(best) / len(around)
 
-    coarse = max(np.arange(-80.0, 30.5, 1.0), key=lambda p: support(p, tolerance))
+    def walls(pitch, width=0.1):
+        """Share of the building that stands upright."""
+        if wall_facing is None:
+            return 0.0
+        return float((np.abs(wall_facing @ tilt_matrix(pitch)[1]) < width).mean())
+
+    tilts = np.arange(-80.0, 30.5, 1.0)
+    if len(building) >= 200:
+        # The building stands on the ground, so its base cannot be above the camera.
+        tilts = np.array([p for p in tilts if np.quantile(building @ tilt_matrix(p)[1], 0.02) < 0.0])
+        if tilts.size == 0:
+            return None
+    upright = np.array([walls(p) for p in tilts])
+    coarse = float(tilts[np.argmax(upright + [ground(p, tolerance) for p in tilts])])
     fine = np.arange(coarse - 2.0, coarse + 2.01, 0.1)
-    scores = np.array([support(p, tolerance * 0.5) for p in fine])
+    if ground(coarse, tolerance) >= 0.08:
+        scores = np.array([ground(p, tolerance * 0.5) for p in fine])
+        source = "ground"
+    elif walls(coarse) - float(np.median(upright)) >= 0.15:  # side walls look upright at every tilt
+        scores = np.array([walls(p, 0.05) for p in fine])
+        source = "walls"
+    else:
+        return None
     # Several tilts can score the same; take the middle of the best ones.
     pitch = float(fine[scores >= scores.max() * 0.98].mean())
-    share = support(pitch, tolerance) / total
-    return (pitch, share) if share >= 0.08 else None
+    if source == "ground":
+        return pitch, f"from the ground, {ground(pitch, tolerance):.0%} of the surroundings"
+    return pitch, f"from the walls, {walls(pitch):.0%} of the building"
 
 
 def build_scene(points, normals, intrinsics, mask, pad_factor, ground, pitch_deg):
@@ -104,13 +130,12 @@ def build_scene(points, normals, intrinsics, mask, pad_factor, ground, pitch_deg
 
     note = "set by hand"
     if ground == "auto":
-        found = find_ground(points, normals, mask < 0.05)
+        found = find_tilt(points, normals, mask < 0.05, mask > MASK_SOLID)
         if found is None:
-            note = "no clear ground in the photo, so pitch_deg is used"
+            note = "no clear ground or walls in the photo, so pitch_deg is used"
             logging.warning("[Arch Forge] Photo Scene: %s.", note)
         else:
-            pitch_deg = found[0]
-            note = f"from the ground, {found[1]:.0%} of the surroundings"
+            pitch_deg, note = found
     return {
         "width": width, "height": height, "focal": focal, "photo_fov": photo_fov, "crop_fov": crop_fov,
         "crop_axis": axis, "pitch_deg": float(pitch_deg), "pitch_note": note, "points": points,
@@ -157,9 +182,16 @@ def fit_building(vertices, scene):
     # A few stray vertices must not decide where the building touches the ground.
     ground = float(np.quantile(placed[:, 1], 0.002))
     offset = -np.array([(low[0] + high[0]) * 0.5, ground, (low[2] + high[2]) * 0.5])
-    if offset[1] <= 0:
-        raise ValueError("The camera is below the building's base, so there is no ground to stand it on. Set ground "
-                         "to manual on Photo Scene and correct pitch_deg.")
+    tall = high[1] - low[1]
+    if offset[1] < -0.15 * tall:
+        raise ValueError(f"The camera is below the building's base, so there is no ground to stand it on. The tilt used "
+                         f"was {scene['pitch_deg']:.1f} degrees. Set ground to manual on Photo Scene and correct "
+                         f"pitch_deg; a camera that looks down has a negative number.")
+    if offset[1] < 0.02 * tall:
+        # A photo from street level: small errors in the mesh or the tilt can put its base just above the camera.
+        logging.warning("[Arch Forge] Place Building: the camera was %.1f m above the building's base; raised to "
+                        "%.1f m.", offset[1], 0.02 * tall)
+        offset[1] = 0.02 * tall
     facts = {
         "camera": offset,  # the photo camera, in world metres
         "size": high - low, "low": low + offset, "high": high + offset, "depth_spread": spread, "placed": True,
@@ -326,11 +358,11 @@ class ArchForgePhotoScene:
                 "pad_factor": ("FLOAT", {"default": 1.1, "min": 1.0, "max": 2.0, "step": 0.01,
                                          "tooltip": "Use the same number as on Crop Image to Mask."}),
                 "ground": (["auto", "manual"], {"default": "auto",
-                                                "tooltip": "auto reads the camera's tilt from the ground in the photo. "
+                                                "tooltip": "auto reads the camera's tilt from the ground and the walls. "
                                                            "manual uses pitch_deg."}),
                 "pitch_deg": ("FLOAT", {"default": -20.0, "min": -80.0, "max": 30.0, "step": 0.5,
                                         "tooltip": "Tilt of the photo's camera; -20 looks down 20 degrees. Also used "
-                                                   "when auto finds no ground."}),
+                                                   "when auto finds no ground or walls."}),
             },
         }
 
